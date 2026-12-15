@@ -35,7 +35,9 @@ not risk or authorization decisions.
 
 Production sends Supabase Auth email through Resend as custom SMTP (#144).
 Configure it only in the Supabase dashboard (Authentication > Emails > SMTP
-Settings); the Resend API key never enters the repository. The built-in Supabase
+Settings); the Resend API key never enters the repository. Verified 15 Dec 2026:
+sender `no-reply@ayikaai.com`, host `smtp.resend.com` on port 465, and an Auth
+email rate limit of 30 per hour. The built-in Supabase
 sender is not usable for public signup: it allows only a few emails per hour and
 delivers only to project team addresses.
 
