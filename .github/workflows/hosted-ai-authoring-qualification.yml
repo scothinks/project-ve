@@ -64,6 +64,15 @@ jobs:
       - name: Inspect hosted migration ledger and recovery boundary
         if: always()
         run: npm run test:release:migration:hosted -- --out artifacts/ai-authoring-hosted-migration.json
+      - name: Check out qualification tooling from the workflow revision
+        if: always()
+        uses: actions/checkout@v7
+        with:
+          path: .qualification-tooling
+          sparse-checkout: scripts
+      - name: Summarise hosted auth configuration (read-only, non-secret fields)
+        if: always()
+        run: node .qualification-tooling/scripts/inspect-hosted-auth-config.mjs --out artifacts/hosted-auth-config.json
       - name: Qualify hosted identity, protection, worker boundary, and pilot follow-ups
         if: always()
         run: |
