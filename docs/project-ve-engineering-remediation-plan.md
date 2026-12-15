@@ -18,7 +18,13 @@ immutable asset retention, rollback evidence, signed-in pricing confirmation,
 and the account-based hosted smoke (#62). The #61 release record
 ([evidence](evidence/release/d9c008e-release-record-2026-12-15.md)) pins the
 revision and migration manifest, finds no declared-schema drift, and records the
-app-only rollback plan to `fcb375f`.
+app-only rollback plan to `fcb375f`. The owner accepted `d9c008e` as the release
+on 2026-12-15 and #61 is closed. Live-release checks (run 49439768134) confirmed
+production environment variables, live pages and assets, and a retained rollback
+target. They also found that hosted Supabase CAPTCHA is off, contrary to
+`docs/auth-security.md` (#143: enabling it needs an app change first); that
+production has no custom SMTP, so public signups likely cannot confirm (#144);
+and auth/header hardening gaps (#145).
 Hosted qualification run 49433519885 against `d9c008e` passed: release readiness
 (9/9), hosted migration ledger and recovery boundary, deployment identity,
 runtime protection, worker denial and the read-only media smoke (16 versions and

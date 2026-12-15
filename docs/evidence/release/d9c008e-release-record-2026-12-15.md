@@ -93,3 +93,18 @@ awards continue to notify, which is acceptable. Never delete XP ledger or
 notification rows as part of rollback. After rolling back, rerun hosted
 qualification with `expected_sha=fcb375f484e1f1419d337b656170d3c3b73468eb`.
 This rollback has been analysed but not rehearsed.
+
+## Owner decision and live checks
+
+On 15 December 2026 the owner accepted `d9c008e` as the release and kept it
+live. Live-release checks without login ([run 49439768134](https://github.com/scothinks/project-ve/actions/runs/49439768134)
+plus live fetches) confirmed:
+
+- every required production environment variable (names only);
+- live login, manifest and icons;
+- the retained rollback target;
+- the hosted site URL and callback redirect.
+
+They found three follow-ups: hosted CAPTCHA disabled (#143), no custom SMTP
+(#144), and auth/header hardening (#145). The account-based hosted smoke remains
+with #62 and #102.

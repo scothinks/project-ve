@@ -37,7 +37,11 @@ try {
   };
   const appOrigin = appUrl ? new URL(appUrl).origin : null;
   const allowed = (path) => appOrigin !== null && allowList.some((entry) => {
-    const pattern = entry.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*\*/g, ".*").replace(/\*/g, "[^/]*");
+    const pattern = entry
+      .replace(/[.+?^${}()|[\]\\]/g, "\\$&")
+      .replace(/\*\*/g, "\u0000")
+      .replace(/\*/g, "[^/]*")
+      .replace(/\u0000/g, ".*");
     return new RegExp(`^${pattern}$`).test(`${appOrigin}${path}`);
   });
   report.checks = {
