@@ -22,21 +22,22 @@ build.
 the linked database schema. It requires a linked Supabase project and Supabase
 CLI authentication, so run it whenever migrations are pushed.
 
-GitHub Actions runs the equivalent CI command:
+The regular CI `database-types` job checks local replay instead
+(`db:reset` then `db:types:local:check`). The hosted equivalent runs in the
+manual **Hosted AI Authoring Qualification** workflow, against the exact
+checked-out release revision:
 
 ```bash
 npm run db:types:check:ci
 ```
 
-The CI job requires these repository secrets:
+That workflow uses the repository-level secrets below. Hosted schema/type drift,
+or a missing or rejected token, fails the run; nothing is skipped silently.
 
 ```text
 SUPABASE_ACCESS_TOKEN
 SUPABASE_PROJECT_REF
 ```
-
-When both are present, schema/type drift blocks the workflow. If either secret
-is absent, the job emits a notice and skips only the linked Supabase drift check.
 
 `npm run db:verify:local` resets the local database from `supabase/migrations`,
 checks locally generated public-schema types against `types/database.ts`, and

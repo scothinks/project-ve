@@ -64,6 +64,9 @@ jobs:
       - name: Inspect hosted migration ledger and recovery boundary
         if: always()
         run: npm run test:release:migration:hosted -- --out artifacts/ai-authoring-hosted-migration.json
+      - name: Compare hosted generated types with the committed contract
+        if: always()
+        run: npm run db:types:check:ci
       - name: Qualify hosted identity, protection, worker boundary, and pilot follow-ups
         if: always()
         run: |

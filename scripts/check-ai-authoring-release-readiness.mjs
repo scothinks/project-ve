@@ -196,6 +196,7 @@ record(
     "VERCEL_AUTOMATION_BYPASS_SECRET",
     "SUPABASE_ACCESS_TOKEN",
     "test:release:migration:hosted",
+    "db:types:check:ci",
     "qualify-ai-authoring-hosted.mjs",
     "Run read-only media cutover smoke",
   ])
@@ -223,7 +224,7 @@ record(
     && hostedThresholds.acknowledgementMs === 2_000
     && hostedThresholds.dispatchVisibleMs === 5_000
     && hostedThresholds.workerMaxDurationSeconds === 300,
-  "A manual, secret-scoped gate audits migration, resolves the exact Vercel deployment across environments, and checks runtime, worker security and media; representative paid pilot evidence is advisory.",
+  "A manual, secret-scoped gate audits migration and hosted type parity, resolves the exact Vercel deployment across environments, and checks runtime, worker security and media; representative paid pilot evidence is advisory.",
 );
 
 record(
