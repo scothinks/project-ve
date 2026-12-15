@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
+import { readAuthCallbackError } from "@/lib/auth-callback-error";
 import { buildConfirmedLoginPath } from "@/lib/auth-confirmation";
 import { defaultAuthNextPath, getSafeAuthNextPath } from "@/lib/auth-redirect";
 import {
@@ -188,7 +189,11 @@ export function useAccountForm({ isDemoMode, nextPath, initialMode, forgot = fal
       window.history.replaceState({}, "", buildLoginPath());
     }
 
-    const authError = new URLSearchParams(window.location.search).get("auth_error");
+    const searchParams = new URLSearchParams(window.location.search);
+    const providerError =
+      readAuthCallbackError(searchParams) ??
+      readAuthCallbackError(new URLSearchParams(window.location.hash.slice(1)));
+    const authError = searchParams.get("auth_error") ?? providerError?.message;
     if (authError) {
       setAuthMode("login");
       setMessage(authError);

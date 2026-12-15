@@ -41,16 +41,22 @@ to interact. Signup keeps its visible check.
 Enforcement is the final boundary for direct Auth API calls that bypass the app,
 so production must run enforced. Enable it in this order:
 
-1. Deploy the app with the flag unset. Behaviour is unchanged.
+1. Set `NEXT_PUBLIC_SUPABASE_AUTH_CAPTCHA=enforced` in Vercel Production and
+   redeploy. Nothing breaks while Supabase CAPTCHA is still off: Supabase ignores
+   the forwarded tokens, and the app stops redeeming signup tokens itself, so
+   signup briefly relies on Supabase's rate limits alone, as direct Auth API
+   calls already did. Keep that gap short.
 2. In Supabase (Authentication > Attack Protection), enable CAPTCHA with provider
    Cloudflare Turnstile and the widget's secret key.
-3. Immediately set `NEXT_PUBLIC_SUPABASE_AUTH_CAPTCHA=enforced` in Vercel
-   Production and redeploy. Signup fails during the gap between steps 2 and 3,
-   because both sides would try to redeem one token, so keep the gap short.
-4. Smoke-test signup, sign-in, password reset and resend in a normal browser.
+3. Smoke-test signup, sign-in, password reset, resend and Google sign-in in a
+   normal browser.
 
-To roll back, disable Supabase CAPTCHA, unset the flag and redeploy. Automated
-browsers can be refused by Turnstile (error 300010); test by hand.
+Do not reverse steps 1 and 2. With Supabase CAPTCHA on and the flag unset, the
+app redeems the signup token before Supabase sees it, and sign-in, reset and
+resend send no token, so all of them fail.
+
+To roll back, disable Supabase CAPTCHA first, then unset the flag and redeploy.
+Automated browsers can be refused by Turnstile (error 300010); test by hand.
 
 Supabase's minimum password length must match the app's 8 characters
 (Authentication > Providers > Email).
@@ -58,6 +64,23 @@ Supabase's minimum password length must match the app's 8 characters
 Do not treat `auth.users.raw_user_meta_data` as a proof source. User metadata is
 client-settable and is only safe for profile display fields such as name/avatar,
 not risk or authorization decisions.
+
+## Auth callback errors
+
+When Supabase Auth cannot finish a sign-in, it redirects to `/auth/callback` (or
+the Site URL) with `error`, `error_code` and `error_description` and no code.
+`lib/auth-callback-error.ts` turns that into a fixed message on `/login`: an
+expired link, a cancelled sign-in, or a general failure. Provider text such as
+`error_description` is never shown. The callback logs only `error` and
+`error_code`. Look for the cause in the Supabase Auth and Postgres logs.
+
+Google sign-up failed in production on 15 Dec 2026 for this reason. Supabase
+returned `server_error` because `public.sanitize_url_value` used a regex
+repetition bound of 1,000, and Postgres rejects bounds above 255 (2201B). Google
+always supplies a profile picture, so creating the profile in `handle_new_user`
+failed. Migration `20261215120000_fix_sanitize_url_value_repetition_bound.sql`
+checks the length separately. `supabase/tests/database/profile_url_sanitization.sql`
+covers it.
 
 ## Auth emails
 

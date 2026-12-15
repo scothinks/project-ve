@@ -1,0 +1,20 @@
+begin;
+create extension if not exists pgtap with schema extensions;
+set local search_path=extensions,public,private;
+select no_plan();
+select is(public.sanitize_url_value('https://lh3.googleusercontent.com/a/ACg8ocK-example=s96-c'),'https://lh3.googleusercontent.com/a/ACg8ocK-example=s96-c','Google profile picture URLs are accepted without a regex error');
+select is(public.sanitize_url_value('http://abc'),'http://abc','the shortest accepted URL keeps three characters after the scheme');
+select is(public.sanitize_url_value('https://' || repeat('a',1000)),substr('https://' || repeat('a',1000),1,1000),'a 1,000-character remainder is accepted and capped at 1,000 characters');
+select is(public.sanitize_url_value('https://' || repeat('a',1001)),null,'a remainder over 1,000 characters is rejected');
+select is(public.sanitize_url_value('https://ab'),null,'a remainder under three characters is rejected');
+select is(public.sanitize_url_value('javascript:alert(1)'),null,'non-http schemes are rejected');
+select is(public.sanitize_url_value('https://example.test/a b'),null,'URLs containing whitespace are rejected');
+select is(public.sanitize_url_value(''),null,'empty input is null');
+select is(public.sanitize_url_value(null),null,'null input is null');
+insert into auth.users(id,aud,role,email,email_confirmed_at,raw_app_meta_data,raw_user_meta_data) values
+('92150000-0000-4000-8000-000000000001','authenticated','authenticated','google-avatar@example.test',now(),'{"provider":"google","providers":["google"]}','{"full_name":"Google Avatar","picture":"https://lh3.googleusercontent.com/a/ACg8ocK-example=s96-c"}');
+select is((select avatar_url from profiles where id='92150000-0000-4000-8000-000000000001'),'https://lh3.googleusercontent.com/a/ACg8ocK-example=s96-c','a new Google account with a picture creates its profile');
+update profiles set avatar_url='https://example.test/new-avatar.png' where id='92150000-0000-4000-8000-000000000001';
+select is((select avatar_url from profiles where id='92150000-0000-4000-8000-000000000001'),'https://example.test/new-avatar.png','the profile trigger accepts avatar updates');
+select * from finish();
+rollback;

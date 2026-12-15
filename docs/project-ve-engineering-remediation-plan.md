@@ -2,13 +2,17 @@
 
 ## Production deployment status, 2026-12-15
 
-Vercel production (`project-ve.vercel.app`) serves `a69a1b9`, the merge of
-PR #146, deployed automatically on 2026-12-15 (`dpl_C8bQfZLs4FAQW3m9LXPwe4vzGFXb`,
-READY). PR #146 added no migrations and no application runtime code: it adds the
-branded auth email templates and their public mark and font assets, hosted
-qualification tooling and release documentation. The application baseline below
-is therefore unchanged from `d9c008e`, the merge of PR #142, deployed
-automatically on 2026-09-12, which remains the rollback candidate. No runtime errors were recorded in the seven days before this check.
+Vercel production (`project-ve.vercel.app`) serves `22c9929`, the merge of
+PR #147, deployed automatically on 2026-12-15 (`dpl_8TikedmyFJAqgihkxBEwvgyhSzVB`,
+READY). PR #147 added no migrations. It makes Supabase CAPTCHA enforceable behind
+`NEXT_PUBLIC_SUPABASE_AUTH_CAPTCHA` (#143), adds baseline security headers and a
+report-only CSP (#145), and production now also sets
+`NEXT_PUBLIC_GOOGLE_AUTH_ENABLED=true`. Before it, `a69a1b9` (PR #146) added the
+branded auth email templates, hosted qualification tooling and release
+documentation, with no application runtime code. The baseline below is otherwise
+unchanged from `d9c008e`, the merge of PR #142, deployed
+automatically on 2026-09-12. The rollback candidate is `a69a1b9`
+(`dpl_C8bQfZLs4FAQW3m9LXPwe4vzGFXb`). No runtime errors were recorded in the seven days before this check.
 The application changes below that were described as "awaiting app rollout" or
 "not deployed" are therefore live: background sample XP, the welcome reward card,
 connected identity entry, the outline action hierarchy, safe pricing diagnostics

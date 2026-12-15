@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { progressPendingCookie, progressRevision } from "@/features/entry/progress-sync";
 import { readWelcomeReceipt } from "@/features/entry/progress-server";
 import type { User } from "@supabase/supabase-js";
+import { readAuthCallbackError } from "@/lib/auth-callback-error";
 import { getSafeAuthNextPath, shouldRouteAuthNextToPublicAssessment } from "@/lib/auth-redirect";
 import { getRiskContext } from "@/lib/auth-risk";
 import { normalizeReferralInviteKind, normalizeReferralInviteToken } from "@/lib/referral-invites";
@@ -126,6 +127,16 @@ export async function GET(request: NextRequest) {
 
   if (!supabase) {
     return NextResponse.redirect(new URL(next, request.url));
+  }
+
+  const providerError = code ? null : readAuthCallbackError(request.nextUrl.searchParams);
+
+  if (providerError) {
+    console.warn("Auth callback returned an error", {
+      error: providerError.error,
+      errorCode: providerError.errorCode,
+    });
+    return NextResponse.redirect(createLoginRedirect(request, providerError.message));
   }
 
   if (code) {
