@@ -13,13 +13,14 @@ and Reward Economy A–H. No runtime flag changed. The guided-guidance flag and 
 AI authoring pilot remain off unless separately activated.
 
 This deployment was not preceded by a recorded hosted release authorisation.
-Hosted qualification is still outstanding: auth/environment configuration,
-immutable asset retention, rollback evidence and signed-in pricing confirmation.
-Hosted qualification run 49429097834 against `d9c008e` passed release readiness
-(9/9), deployment identity, runtime protection and worker denial. The migration
-ledger audit and media smoke were blocked by HTTP 401 from the Supabase
-Management API: the repository-level `SUPABASE_ACCESS_TOKEN` Actions secret (it
-is not a `Preview` environment secret) must be replaced before rerunning. Tracking is in
+Remaining hosted checks: auth/environment configuration,
+immutable asset retention, rollback evidence, signed-in pricing confirmation,
+type parity and forward replay (#61) and the account-based hosted smoke (#62).
+Hosted qualification run 49433519885 against `d9c008e` passed: release readiness
+(9/9), hosted migration ledger and recovery boundary, deployment identity,
+runtime protection, worker denial and the read-only media smoke (16 versions and
+objects reconciled, private buckets, public URLs denied). Pilot measurements
+remain an optional follow-up before enabling the AI pilot. Tracking is in
 #102 (identity release), #61/#62 (release ledger and hosted smoke) and #63/#71
 (AI pilot). Implementation issues #91, #96–#101 and #116–#123 are closed with
 evidence. P2 remains closed pending #66.
