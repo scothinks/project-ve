@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="x-apple-disable-message-reformatting">
+  <meta name="color-scheme" content="light dark">
+  <meta name="supported-color-schemes" content="light dark">
+  <title>You’re invited to Project VE</title>
+  <style>
+    body { margin: 0; padding: 0; width: 100%; -webkit-text-size-adjust: 100%; }
+    a { color: #583c63; }
+    @media (max-width: 620px) {
+      .ve-card { padding: 28px 22px !important; }
+      .ve-heading { font-size: 26px !important; line-height: 32px !important; }
+    }
+    @media (prefers-color-scheme: dark) {
+      .ve-body, .ve-canvas { background-color: #201c23 !important; }
+      .ve-card { background-color: #2b2530 !important; border-color: #514658 !important; }
+      .ve-heading, .ve-text, .ve-wordmark, .ve-code { color: #f6f3ed !important; }
+      .ve-muted, .ve-footer { color: #c4b9ca !important; }
+      .ve-link, .ve-footer a { color: #d6bce2 !important; }
+      .ve-button-cell { background-color: #d6bce2 !important; }
+      .ve-button { color: #201c23 !important; }
+      .ve-code { background-color: #43314e !important; }
+      .ve-rule { border-color: #514658 !important; }
+    }
+  </style>
+</head>
+<body class="ve-body" style="margin:0;padding:0;background-color:#f6f3ed;">
+  <div style="display:none;max-height:0;overflow:hidden;opacity:0;mso-hide:all;">Accept your invitation to create a Project VE account.</div>
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" class="ve-canvas" style="background-color:#f6f3ed;">
+    <tr>
+      <td align="center" style="padding:32px 12px;">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:560px;">
+          <tr>
+            <td style="padding:0 4px 20px;">
+              <a href="{{ .SiteURL }}" target="_blank" style="text-decoration:none;">
+                <table role="presentation" cellspacing="0" cellpadding="0" border="0">
+                  <tr>
+                    <td style="padding-right:10px;vertical-align:middle;">
+                      <img src="{{ .SiteURL }}/brand/aperture-a2-192.png" width="32" height="32" alt="Project VE" style="display:block;width:32px;height:32px;border:0;border-radius:8px;background-color:#fffdf9;">
+                    </td>
+                    <td style="vertical-align:middle;font-family:'Source Sans 3', 'Segoe UI', Helvetica, Arial, sans-serif;font-size:20px;line-height:24px;color:#252327;" class="ve-wordmark">project <strong>v/e</strong></td>
+                  </tr>
+                </table>
+              </a>
+            </td>
+          </tr>
+          <tr>
+            <td class="ve-card" style="padding:36px 40px;background-color:#fffdf9;border:1px solid #ded5e2;border-radius:20px;">
+              <h1 class="ve-heading" style="margin:0 0 20px;font-family:'Source Serif 4', Georgia, 'Times New Roman', serif;font-size:30px;line-height:36px;font-weight:600;color:#252327;">You’re invited</h1>
+              <p style="margin:0 0 16px;font-family:'Source Sans 3', 'Segoe UI', Helvetica, Arial, sans-serif;font-size:17px;line-height:26px;color:#252327;" class="ve-text">You’ve been invited to create a Project VE account with <strong>{{ .Email }}</strong>.</p>
+              <p style="margin:0 0 16px;font-family:'Source Sans 3', 'Segoe UI', Helvetica, Arial, sans-serif;font-size:17px;line-height:26px;color:#252327;" class="ve-text">Explore ideas, think for yourself and put what you learn into practice.</p>
+              <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin:8px 0 24px;">
+                <tr>
+                  <td align="center" bgcolor="#583c63" style="border-radius:999px;" class="ve-button-cell">
+                    <a href="{{ .ConfirmationURL }}" target="_blank" style="display:inline-block;padding:14px 28px;font-family:'Source Sans 3', 'Segoe UI', Helvetica, Arial, sans-serif;font-size:17px;line-height:20px;font-weight:600;color:#ffffff;text-decoration:none;border-radius:999px;" class="ve-button">Accept invitation</a>
+                  </td>
+                </tr>
+              </table>
+              <p style="margin:0 0 8px;font-family:'Source Sans 3', 'Segoe UI', Helvetica, Arial, sans-serif;font-size:14px;line-height:20px;color:#625968;" class="ve-muted">If the button doesn’t work, copy this link into your browser:</p>
+              <p style="margin:0 0 24px;font-family:'Source Sans 3', 'Segoe UI', Helvetica, Arial, sans-serif;font-size:14px;line-height:20px;word-break:break-all;" class="ve-muted"><a href="{{ .ConfirmationURL }}" target="_blank" style="color:#583c63;text-decoration:underline;" class="ve-link">{{ .ConfirmationURL }}</a></p>
+              <p style="margin:0 0 24px;font-family:'Source Sans 3', 'Segoe UI', Helvetica, Arial, sans-serif;font-size:14px;line-height:20px;color:#625968;" class="ve-muted">This link works once and expires soon.</p>
+              <hr class="ve-rule" style="margin:0 0 20px;border:0;border-top:1px solid #ded5e2;">
+              <p style="margin:0;font-family:'Source Sans 3', 'Segoe UI', Helvetica, Arial, sans-serif;font-size:14px;line-height:20px;color:#625968;" class="ve-muted">If you weren’t expecting this invitation, you can ignore this email.</p>
+            </td>
+          </tr>
+          <tr>
+            <td class="ve-footer" style="padding:20px 4px 0;font-family:'Source Sans 3', 'Segoe UI', Helvetica, Arial, sans-serif;font-size:13px;line-height:20px;color:#625968;">
+              Let curiosity lead.<br>
+              <a href="{{ .SiteURL }}/terms" target="_blank" style="color:#625968;text-decoration:underline;">Terms</a> &middot;
+              <a href="{{ .SiteURL }}/privacy" target="_blank" style="color:#625968;text-decoration:underline;">Privacy</a> &middot;
+              <a href="{{ .SiteURL }}/support" target="_blank" style="color:#625968;text-decoration:underline;">Support</a>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>
