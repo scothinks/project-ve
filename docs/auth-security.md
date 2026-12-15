@@ -41,14 +41,24 @@ delivers only to project team addresses.
 
 The six Auth email templates are generated from
 `scripts/build-auth-email-templates.mjs` into `supabase/templates/`, together with
-their subjects. The hosted project does not read these files. After changing the
-generator:
+their subjects. The hosted project does not read these files. The layout mirrors
+the auth state screen (`components/entry/auth.css`): entry canvas and glow, the
+raised card, Source Sans 3 and the same heading, text, button and footer scale,
+with a `prefers-color-scheme: dark` variant. The header mark and web font load
+from the deployed site (`public/brand/aperture-a2-ink-96.png`,
+`public/brand/aperture-a2-light-96.png`, `public/fonts/source-sans/`). Clients
+that block remote fonts or images fall back to system sans and the text wordmark.
+The marks are exported from the vector master by
+`node scripts/export-email-brand-marks.mjs`.
+
+After changing the generator:
 
 1. Run `node scripts/build-auth-email-templates.mjs`.
 2. Run `node --test tests/unit/auth-email-templates.test.mjs`, which also fails
-   when committed templates are stale.
-3. Paste each changed file and its subject into Supabase (Authentication > Emails
-   > Templates).
+   when committed templates are stale, an asset is missing or a mark drifts from
+   the master.
+3. Deploy any new public assets to production first, then paste each changed
+   file and its subject into Supabase (Authentication > Emails > Templates).
 
 | Supabase template | File | Subject |
 | --- | --- | --- |
@@ -60,5 +70,5 @@ generator:
 | Reauthentication | `reauthentication.html` | Your Project VE verification code |
 
 Link templates keep Supabase's `{{ .ConfirmationURL }}`, so the existing
-`/auth/callback` code exchange is unchanged. Logos and footer links use
+`/auth/callback` code exchange is unchanged. Marks, the font and footer links use
 `{{ .SiteURL }}`, which must remain the production origin.

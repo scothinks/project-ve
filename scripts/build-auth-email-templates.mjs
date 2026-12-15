@@ -12,30 +12,41 @@ import { fileURLToPath } from "node:url";
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 export const templateDirectory = join(repoRoot, "supabase", "templates");
 
-// Identity colours from app/styles/theme.css (--ui-* roles).
-const colour = {
-  canvas: "#f6f3ed",
-  surface: "#fffdf9",
-  text: "#252327",
-  muted: "#625968",
-  border: "#ded5e2",
-  action: "#583c63",
-  actionText: "#ffffff",
-  soft: "#ede4f1",
-  darkCanvas: "#201c23",
-  darkSurface: "#2b2530",
-  darkText: "#f6f3ed",
-  darkMuted: "#c4b9ca",
-  darkBorder: "#514658",
-  darkAction: "#d6bce2",
-  darkActionText: "#201c23",
-  darkSoft: "#43314e",
+// Values mirror the auth state screen (components/entry/auth.css) and the
+// identity roles in app/styles/theme.css, so an email looks like the page that
+// sent it: entry canvas and glow, raised card, Source Sans 3, 30px/620 heading,
+// 15px description, 13px help, full-width 8px-radius action and quiet links.
+const light = {
+  canvas: "#f7f5fa", // --ui-entry-canvas
+  glow: "#ece5f5", // --ui-entry-glow
+  card: "#ffffff", // --ui-surface-raised
+  border: "#ded5e2", // --ui-border-subtle
+  text: "#252327", // --ui-text
+  muted: "#625968", // --ui-text-muted
+  action: "#583c63", // --ui-action
+  onAction: "#fffdf9", // --ui-on-action
+  soft: "#ede4f1", // --ui-action-soft
+  shadow: "rgba(88,60,99,0.12)", // 12% --ui-action
+};
+const dark = {
+  canvas: "#211b26",
+  glow: "#32273c",
+  card: "#342c3b",
+  border: "#514658",
+  text: "#f6f3ed",
+  muted: "#c4b9ca",
+  action: "#d6bce2",
+  onAction: "#281b2e",
+  soft: "#43314e",
 };
 
-const sans = "'Source Sans 3', 'Segoe UI', Helvetica, Arial, sans-serif";
-const serif = "'Source Serif 4', Georgia, 'Times New Roman', serif";
+const font = "'Source Sans 3', 'Segoe UI', Helvetica, Arial, sans-serif";
 
 // Supabase template keys, subjects and copy. Wording follows features/entry/copy.ts.
+const backToWelcome = { label: "Back to welcome", url: "{{ .SiteURL }}" };
+const backToSignIn = { label: "Back to sign in", url: "{{ .SiteURL }}/login" };
+const linkHelp = "This link works once and expires soon.";
+
 export const templates = [
   {
     key: "confirmation",
@@ -43,12 +54,10 @@ export const templates = [
     subject: "Confirm your email for Project VE",
     preheader: "Confirm your email to finish setting up your Project VE account.",
     heading: "Confirm your email",
-    paragraphs: [
-      "Thanks for joining Project VE. Confirm that <strong>{{ .Email }}</strong> is yours to finish setting up your account.",
-      "Then pick up where you left off. There’s more to discover.",
-    ],
+    description: "Confirm that <strong>{{ .Email }}</strong> is yours to finish setting up your Project VE account.",
+    help: `${linkHelp} If you didn’t create an account, you can ignore this email.`,
     action: { label: "Confirm email", url: "{{ .ConfirmationURL }}" },
-    note: "If you didn’t create a Project VE account, you can ignore this email. No account will be activated.",
+    secondary: backToWelcome,
   },
   {
     key: "invite",
@@ -56,12 +65,10 @@ export const templates = [
     subject: "You’re invited to Project VE",
     preheader: "Accept your invitation to create a Project VE account.",
     heading: "You’re invited",
-    paragraphs: [
-      "You’ve been invited to create a Project VE account with <strong>{{ .Email }}</strong>.",
-      "Explore ideas, think for yourself and put what you learn into practice.",
-    ],
+    description: "You’ve been invited to join Project VE with <strong>{{ .Email }}</strong>. Explore ideas, think for yourself and put what you learn into practice.",
+    help: `${linkHelp} If you weren’t expecting this invitation, you can ignore this email.`,
     action: { label: "Accept invitation", url: "{{ .ConfirmationURL }}" },
-    note: "If you weren’t expecting this invitation, you can ignore this email.",
+    secondary: backToWelcome,
   },
   {
     key: "magic_link",
@@ -69,11 +76,10 @@ export const templates = [
     subject: "Your Project VE sign-in link",
     preheader: "Use this link to sign in to Project VE.",
     heading: "Sign in to Project VE",
-    paragraphs: [
-      "Use the button below to sign in as <strong>{{ .Email }}</strong>.",
-    ],
+    description: "Use this link to sign in as <strong>{{ .Email }}</strong>.",
+    help: `${linkHelp} If you didn’t ask to sign in, you can ignore this email.`,
     action: { label: "Sign in", url: "{{ .ConfirmationURL }}" },
-    note: "If you didn’t ask to sign in, you can ignore this email.",
+    secondary: backToSignIn,
   },
   {
     key: "recovery",
@@ -81,25 +87,21 @@ export const templates = [
     subject: "Reset your Project VE password",
     preheader: "Choose a new password for your Project VE account.",
     heading: "Reset your password",
-    paragraphs: [
-      "We received a request to reset the password for <strong>{{ .Email }}</strong>.",
-      "Choose a new password using the button below.",
-    ],
+    description: "We received a request to reset the password for <strong>{{ .Email }}</strong>. Choose a new password to continue.",
+    help: `${linkHelp} If you didn’t ask to reset your password, you can ignore this email. Your password won’t change.`,
     action: { label: "Choose a new password", url: "{{ .ConfirmationURL }}" },
-    note: "If you didn’t ask to reset your password, you can ignore this email. Your password won’t change.",
+    secondary: backToSignIn,
   },
   {
     key: "email_change",
     dashboardName: "Change email address",
     subject: "Confirm your new email address for Project VE",
     preheader: "Confirm the change to your Project VE email address.",
-    heading: "Confirm your new email address",
-    paragraphs: [
-      "You asked to change the email address for your Project VE account from <strong>{{ .Email }}</strong> to <strong>{{ .NewEmail }}</strong>.",
-      "Confirm the change using the button below.",
-    ],
+    heading: "Confirm your new email",
+    description: "Confirm the change from <strong>{{ .Email }}</strong> to <strong>{{ .NewEmail }}</strong> for your Project VE account.",
+    help: `${linkHelp} If you didn’t request this change, don’t use this link, and reset your password.`,
     action: { label: "Confirm new email", url: "{{ .ConfirmationURL }}" },
-    note: "If you didn’t request this change, don’t use the button. Reset your password to keep your account secure.",
+    secondary: backToSignIn,
   },
   {
     key: "reauthentication",
@@ -107,40 +109,56 @@ export const templates = [
     subject: "Your Project VE verification code",
     preheader: "Your Project VE verification code.",
     heading: "Confirm it’s you",
-    paragraphs: ["Enter this code to continue:"],
+    description: "Enter this code to continue.",
+    help: "This code expires soon. If you didn’t ask for it, you can ignore this email.",
     code: "{{ .Token }}",
-    note: "If you didn’t ask for this code, you can ignore this email. Someone may have typed your email address by mistake.",
   },
 ];
 
-function paragraph(html) {
-  return `<p style="margin:0 0 16px;font-family:${sans};font-size:17px;line-height:26px;color:${colour.text};" class="ve-text">${html}</p>`;
+function brand() {
+  const words = `project <span style="font-weight:600;">v<span style="font-weight:500;">/</span>e</span>`;
+  return `<a href="{{ .SiteURL }}" target="_blank" style="text-decoration:none;color:${light.text};" class="ve-text">
+                <table role="presentation" cellspacing="0" cellpadding="0" border="0">
+                  <tr>
+                    <td style="padding-right:10px;vertical-align:middle;">
+                      <img src="{{ .SiteURL }}/brand/aperture-a2-ink-96.png" width="24" height="24" alt="" class="ve-mark-light" style="display:block;width:24px;height:24px;border:0;">
+                      <!--[if !mso]><!--><img src="{{ .SiteURL }}/brand/aperture-a2-light-96.png" width="24" height="24" alt="" class="ve-mark-dark" style="display:none;width:24px;height:24px;border:0;"><!--<![endif]-->
+                    </td>
+                    <td style="vertical-align:middle;font-family:${font};font-size:21px;line-height:24px;font-weight:600;letter-spacing:-0.4px;color:${light.text};white-space:nowrap;" class="ve-text ve-brand" aria-label="Project VE">${words}</td>
+                  </tr>
+                </table>
+              </a>`;
 }
 
-function button({ label, url }) {
-  return `<table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin:8px 0 24px;">
+function actionBlock(template) {
+  if (template.code) {
+    return `<p style="margin:25px 0 0;padding:20px;background-color:${light.soft};border-radius:10px;font-family:${font};font-size:34px;line-height:40px;font-weight:650;letter-spacing:6px;color:${light.text};text-align:center;" class="ve-code">${template.code}</p>`;
+  }
+  const { label, url } = template.action;
+  return `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:25px 0 0;">
                 <tr>
-                  <td align="center" bgcolor="${colour.action}" style="border-radius:999px;" class="ve-button-cell">
-                    <a href="${url}" target="_blank" style="display:inline-block;padding:14px 28px;font-family:${sans};font-size:17px;line-height:20px;font-weight:600;color:${colour.actionText};text-decoration:none;border-radius:999px;" class="ve-button">${label}</a>
+                  <td align="center" bgcolor="${light.action}" style="border-radius:8px;" class="ve-button-cell">
+                    <a href="${url}" target="_blank" style="display:block;padding:14px 18px;font-family:${font};font-size:14px;line-height:19px;font-weight:600;color:${light.onAction};text-decoration:none;text-align:center;border-radius:8px;" class="ve-button">${label}</a>
                   </td>
                 </tr>
-              </table>
-              <p style="margin:0 0 8px;font-family:${sans};font-size:14px;line-height:20px;color:${colour.muted};" class="ve-muted">If the button doesn’t work, copy this link into your browser:</p>
-              <p style="margin:0 0 24px;font-family:${sans};font-size:14px;line-height:20px;word-break:break-all;" class="ve-muted"><a href="${url}" target="_blank" style="color:${colour.action};text-decoration:underline;" class="ve-link">${url}</a></p>
-              <p style="margin:0 0 24px;font-family:${sans};font-size:14px;line-height:20px;color:${colour.muted};" class="ve-muted">This link works once and expires soon.</p>`;
+              </table>`;
 }
 
-function code(value) {
-  return `<p style="margin:8px 0 24px;padding:16px 24px;background-color:${colour.soft};border-radius:12px;font-family:${sans};font-size:32px;line-height:40px;font-weight:700;letter-spacing:6px;color:${colour.text};text-align:center;" class="ve-code">${value}</p>
-              <p style="margin:0 0 24px;font-family:${sans};font-size:14px;line-height:20px;color:${colour.muted};" class="ve-muted">This code expires soon.</p>`;
+function secondaryBlock(template) {
+  if (!template.secondary) return "";
+  const { label, url } = template.secondary;
+  return `
+              <p style="margin:16px 0 0;font-family:${font};font-size:13px;line-height:20px;"><a href="${url}" target="_blank" style="color:${light.muted};text-decoration:none;" class="ve-muted">${label}</a></p>`;
+}
+
+function fallbackBlock(template) {
+  if (!template.action) return "";
+  const { url } = template.action;
+  return `
+              <p style="margin:22px 0 0;padding-top:18px;border-top:1px solid ${light.border};font-family:${font};font-size:12px;line-height:18px;color:${light.muted};word-break:break-all;" class="ve-muted ve-rule">Button not working? Copy this link into your browser:<br><a href="${url}" target="_blank" style="color:${light.muted};text-decoration:underline;" class="ve-muted">${url}</a></p>`;
 }
 
 export function renderTemplate(template) {
-  const body = [
-    ...template.paragraphs.map(paragraph),
-    template.action ? button(template.action) : code(template.code),
-  ].join("\n              ");
-
   return `<!DOCTYPE html>
 <html lang="en" xmlns="http://www.w3.org/1999/xhtml">
 <head>
@@ -151,59 +169,52 @@ export function renderTemplate(template) {
   <meta name="supported-color-schemes" content="light dark">
   <title>${template.subject}</title>
   <style>
+    @font-face { font-family: 'Source Sans 3'; font-style: normal; font-weight: 200 900; font-display: swap; src: url('{{ .SiteURL }}/fonts/source-sans/SourceSans3.woff2') format('woff2'); }
     body { margin: 0; padding: 0; width: 100%; -webkit-text-size-adjust: 100%; }
-    a { color: ${colour.action}; }
-    @media (max-width: 620px) {
-      .ve-card { padding: 28px 22px !important; }
-      .ve-heading { font-size: 26px !important; line-height: 32px !important; }
+    @media (max-width: 600px) {
+      .ve-card { padding: 28px 24px !important; border-radius: 16px !important; }
+      .ve-heading { font-size: 28px !important; }
+      .ve-brand { font-size: 18px !important; }
     }
     @media (prefers-color-scheme: dark) {
-      .ve-body, .ve-canvas { background-color: ${colour.darkCanvas} !important; }
-      .ve-card { background-color: ${colour.darkSurface} !important; border-color: ${colour.darkBorder} !important; }
-      .ve-heading, .ve-text, .ve-wordmark, .ve-code { color: ${colour.darkText} !important; }
-      .ve-muted, .ve-footer { color: ${colour.darkMuted} !important; }
-      .ve-link, .ve-footer a { color: ${colour.darkAction} !important; }
-      .ve-button-cell { background-color: ${colour.darkAction} !important; }
-      .ve-button { color: ${colour.darkActionText} !important; }
-      .ve-code { background-color: ${colour.darkSoft} !important; }
-      .ve-rule { border-color: ${colour.darkBorder} !important; }
+      .ve-body { background-color: ${dark.canvas} !important; }
+      .ve-canvas { background-color: ${dark.canvas} !important; background-image: radial-gradient(ellipse at 50% 18%, ${dark.glow}, transparent 65%) !important; }
+      .ve-card { background-color: ${dark.card} !important; border-color: ${dark.border} !important; box-shadow: none !important; }
+      .ve-text, .ve-heading, .ve-code, .ve-text a { color: ${dark.text} !important; }
+      .ve-muted, .ve-muted a, .ve-legal a { color: ${dark.muted} !important; }
+      .ve-rule { border-color: ${dark.border} !important; }
+      .ve-button-cell { background-color: ${dark.action} !important; }
+      .ve-button { color: ${dark.onAction} !important; }
+      .ve-code { background-color: ${dark.soft} !important; }
+      .ve-mark-light { display: none !important; }
+      .ve-mark-dark { display: block !important; }
     }
   </style>
 </head>
-<body class="ve-body" style="margin:0;padding:0;background-color:${colour.canvas};">
+<body class="ve-body" style="margin:0;padding:0;background-color:${light.canvas};">
   <div style="display:none;max-height:0;overflow:hidden;opacity:0;mso-hide:all;">${template.preheader}</div>
-  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" class="ve-canvas" style="background-color:${colour.canvas};">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" bgcolor="${light.canvas}" class="ve-canvas" style="background-color:${light.canvas};background-image:radial-gradient(ellipse at 50% 18%, ${light.glow}, transparent 65%);">
     <tr>
-      <td align="center" style="padding:32px 12px;">
-        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:560px;">
+      <td align="center" style="padding:28px 16px 40px;">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:440px;">
           <tr>
-            <td style="padding:0 4px 20px;">
-              <a href="{{ .SiteURL }}" target="_blank" style="text-decoration:none;">
-                <table role="presentation" cellspacing="0" cellpadding="0" border="0">
-                  <tr>
-                    <td style="padding-right:10px;vertical-align:middle;">
-                      <img src="{{ .SiteURL }}/brand/aperture-a2-192.png" width="32" height="32" alt="Project VE" style="display:block;width:32px;height:32px;border:0;border-radius:8px;background-color:${colour.surface};">
-                    </td>
-                    <td style="vertical-align:middle;font-family:${sans};font-size:20px;line-height:24px;color:${colour.text};" class="ve-wordmark">project <strong>v/e</strong></td>
-                  </tr>
-                </table>
-              </a>
+            <td style="padding:0 0 26px;">
+              ${brand()}
             </td>
           </tr>
           <tr>
-            <td class="ve-card" style="padding:36px 40px;background-color:${colour.surface};border:1px solid ${colour.border};border-radius:20px;">
-              <h1 class="ve-heading" style="margin:0 0 20px;font-family:${serif};font-size:30px;line-height:36px;font-weight:600;color:${colour.text};">${template.heading}</h1>
-              ${body}
-              <hr class="ve-rule" style="margin:0 0 20px;border:0;border-top:1px solid ${colour.border};">
-              <p style="margin:0;font-family:${sans};font-size:14px;line-height:20px;color:${colour.muted};" class="ve-muted">${template.note}</p>
+            <td class="ve-card" style="padding:35px;background-color:${light.card};border:1px solid ${light.border};border-radius:20px;box-shadow:0 16px 45px ${light.shadow};">
+              <h1 class="ve-heading" style="margin:0;font-family:${font};font-size:30px;line-height:1.15;font-weight:620;letter-spacing:-0.7px;color:${light.text};">${template.heading}</h1>
+              <p style="margin:9px 0 0;font-family:${font};font-size:15px;line-height:1.55;color:${light.muted};" class="ve-muted">${template.description}</p>
+              <p style="margin:18px 0 0;font-family:${font};font-size:13px;line-height:1.6;color:${light.muted};" class="ve-muted">${template.help}</p>
+              ${actionBlock(template)}${secondaryBlock(template)}${fallbackBlock(template)}
             </td>
           </tr>
           <tr>
-            <td class="ve-footer" style="padding:20px 4px 0;font-family:${sans};font-size:13px;line-height:20px;color:${colour.muted};">
-              Let curiosity lead.<br>
-              <a href="{{ .SiteURL }}/terms" target="_blank" style="color:${colour.muted};text-decoration:underline;">Terms</a> &middot;
-              <a href="{{ .SiteURL }}/privacy" target="_blank" style="color:${colour.muted};text-decoration:underline;">Privacy</a> &middot;
-              <a href="{{ .SiteURL }}/support" target="_blank" style="color:${colour.muted};text-decoration:underline;">Support</a>
+            <td align="center" class="ve-legal" style="padding:22px 0 0;font-family:${font};font-size:11px;line-height:16px;color:${light.muted};">
+              <a href="{{ .SiteURL }}/terms" target="_blank" style="color:${light.muted};text-decoration:none;">Terms</a>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+              <a href="{{ .SiteURL }}/privacy" target="_blank" style="color:${light.muted};text-decoration:none;">Privacy</a>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+              <a href="{{ .SiteURL }}/support" target="_blank" style="color:${light.muted};text-decoration:none;">Support</a>
             </td>
           </tr>
         </table>

@@ -8,70 +8,70 @@
   <meta name="supported-color-schemes" content="light dark">
   <title>You’re invited to Project VE</title>
   <style>
+    @font-face { font-family: 'Source Sans 3'; font-style: normal; font-weight: 200 900; font-display: swap; src: url('{{ .SiteURL }}/fonts/source-sans/SourceSans3.woff2') format('woff2'); }
     body { margin: 0; padding: 0; width: 100%; -webkit-text-size-adjust: 100%; }
-    a { color: #583c63; }
-    @media (max-width: 620px) {
-      .ve-card { padding: 28px 22px !important; }
-      .ve-heading { font-size: 26px !important; line-height: 32px !important; }
+    @media (max-width: 600px) {
+      .ve-card { padding: 28px 24px !important; border-radius: 16px !important; }
+      .ve-heading { font-size: 28px !important; }
+      .ve-brand { font-size: 18px !important; }
     }
     @media (prefers-color-scheme: dark) {
-      .ve-body, .ve-canvas { background-color: #201c23 !important; }
-      .ve-card { background-color: #2b2530 !important; border-color: #514658 !important; }
-      .ve-heading, .ve-text, .ve-wordmark, .ve-code { color: #f6f3ed !important; }
-      .ve-muted, .ve-footer { color: #c4b9ca !important; }
-      .ve-link, .ve-footer a { color: #d6bce2 !important; }
-      .ve-button-cell { background-color: #d6bce2 !important; }
-      .ve-button { color: #201c23 !important; }
-      .ve-code { background-color: #43314e !important; }
+      .ve-body { background-color: #211b26 !important; }
+      .ve-canvas { background-color: #211b26 !important; background-image: radial-gradient(ellipse at 50% 18%, #32273c, transparent 65%) !important; }
+      .ve-card { background-color: #342c3b !important; border-color: #514658 !important; box-shadow: none !important; }
+      .ve-text, .ve-heading, .ve-code, .ve-text a { color: #f6f3ed !important; }
+      .ve-muted, .ve-muted a, .ve-legal a { color: #c4b9ca !important; }
       .ve-rule { border-color: #514658 !important; }
+      .ve-button-cell { background-color: #d6bce2 !important; }
+      .ve-button { color: #281b2e !important; }
+      .ve-code { background-color: #43314e !important; }
+      .ve-mark-light { display: none !important; }
+      .ve-mark-dark { display: block !important; }
     }
   </style>
 </head>
-<body class="ve-body" style="margin:0;padding:0;background-color:#f6f3ed;">
+<body class="ve-body" style="margin:0;padding:0;background-color:#f7f5fa;">
   <div style="display:none;max-height:0;overflow:hidden;opacity:0;mso-hide:all;">Accept your invitation to create a Project VE account.</div>
-  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" class="ve-canvas" style="background-color:#f6f3ed;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" bgcolor="#f7f5fa" class="ve-canvas" style="background-color:#f7f5fa;background-image:radial-gradient(ellipse at 50% 18%, #ece5f5, transparent 65%);">
     <tr>
-      <td align="center" style="padding:32px 12px;">
-        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:560px;">
+      <td align="center" style="padding:28px 16px 40px;">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:440px;">
           <tr>
-            <td style="padding:0 4px 20px;">
-              <a href="{{ .SiteURL }}" target="_blank" style="text-decoration:none;">
+            <td style="padding:0 0 26px;">
+              <a href="{{ .SiteURL }}" target="_blank" style="text-decoration:none;color:#252327;" class="ve-text">
                 <table role="presentation" cellspacing="0" cellpadding="0" border="0">
                   <tr>
                     <td style="padding-right:10px;vertical-align:middle;">
-                      <img src="{{ .SiteURL }}/brand/aperture-a2-192.png" width="32" height="32" alt="Project VE" style="display:block;width:32px;height:32px;border:0;border-radius:8px;background-color:#fffdf9;">
+                      <img src="{{ .SiteURL }}/brand/aperture-a2-ink-96.png" width="24" height="24" alt="" class="ve-mark-light" style="display:block;width:24px;height:24px;border:0;">
+                      <!--[if !mso]><!--><img src="{{ .SiteURL }}/brand/aperture-a2-light-96.png" width="24" height="24" alt="" class="ve-mark-dark" style="display:none;width:24px;height:24px;border:0;"><!--<![endif]-->
                     </td>
-                    <td style="vertical-align:middle;font-family:'Source Sans 3', 'Segoe UI', Helvetica, Arial, sans-serif;font-size:20px;line-height:24px;color:#252327;" class="ve-wordmark">project <strong>v/e</strong></td>
+                    <td style="vertical-align:middle;font-family:'Source Sans 3', 'Segoe UI', Helvetica, Arial, sans-serif;font-size:21px;line-height:24px;font-weight:600;letter-spacing:-0.4px;color:#252327;white-space:nowrap;" class="ve-text ve-brand" aria-label="Project VE">project <span style="font-weight:600;">v<span style="font-weight:500;">/</span>e</span></td>
                   </tr>
                 </table>
               </a>
             </td>
           </tr>
           <tr>
-            <td class="ve-card" style="padding:36px 40px;background-color:#fffdf9;border:1px solid #ded5e2;border-radius:20px;">
-              <h1 class="ve-heading" style="margin:0 0 20px;font-family:'Source Serif 4', Georgia, 'Times New Roman', serif;font-size:30px;line-height:36px;font-weight:600;color:#252327;">You’re invited</h1>
-              <p style="margin:0 0 16px;font-family:'Source Sans 3', 'Segoe UI', Helvetica, Arial, sans-serif;font-size:17px;line-height:26px;color:#252327;" class="ve-text">You’ve been invited to create a Project VE account with <strong>{{ .Email }}</strong>.</p>
-              <p style="margin:0 0 16px;font-family:'Source Sans 3', 'Segoe UI', Helvetica, Arial, sans-serif;font-size:17px;line-height:26px;color:#252327;" class="ve-text">Explore ideas, think for yourself and put what you learn into practice.</p>
-              <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin:8px 0 24px;">
+            <td class="ve-card" style="padding:35px;background-color:#ffffff;border:1px solid #ded5e2;border-radius:20px;box-shadow:0 16px 45px rgba(88,60,99,0.12);">
+              <h1 class="ve-heading" style="margin:0;font-family:'Source Sans 3', 'Segoe UI', Helvetica, Arial, sans-serif;font-size:30px;line-height:1.15;font-weight:620;letter-spacing:-0.7px;color:#252327;">You’re invited</h1>
+              <p style="margin:9px 0 0;font-family:'Source Sans 3', 'Segoe UI', Helvetica, Arial, sans-serif;font-size:15px;line-height:1.55;color:#625968;" class="ve-muted">You’ve been invited to join Project VE with <strong>{{ .Email }}</strong>. Explore ideas, think for yourself and put what you learn into practice.</p>
+              <p style="margin:18px 0 0;font-family:'Source Sans 3', 'Segoe UI', Helvetica, Arial, sans-serif;font-size:13px;line-height:1.6;color:#625968;" class="ve-muted">This link works once and expires soon. If you weren’t expecting this invitation, you can ignore this email.</p>
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:25px 0 0;">
                 <tr>
-                  <td align="center" bgcolor="#583c63" style="border-radius:999px;" class="ve-button-cell">
-                    <a href="{{ .ConfirmationURL }}" target="_blank" style="display:inline-block;padding:14px 28px;font-family:'Source Sans 3', 'Segoe UI', Helvetica, Arial, sans-serif;font-size:17px;line-height:20px;font-weight:600;color:#ffffff;text-decoration:none;border-radius:999px;" class="ve-button">Accept invitation</a>
+                  <td align="center" bgcolor="#583c63" style="border-radius:8px;" class="ve-button-cell">
+                    <a href="{{ .ConfirmationURL }}" target="_blank" style="display:block;padding:14px 18px;font-family:'Source Sans 3', 'Segoe UI', Helvetica, Arial, sans-serif;font-size:14px;line-height:19px;font-weight:600;color:#fffdf9;text-decoration:none;text-align:center;border-radius:8px;" class="ve-button">Accept invitation</a>
                   </td>
                 </tr>
               </table>
-              <p style="margin:0 0 8px;font-family:'Source Sans 3', 'Segoe UI', Helvetica, Arial, sans-serif;font-size:14px;line-height:20px;color:#625968;" class="ve-muted">If the button doesn’t work, copy this link into your browser:</p>
-              <p style="margin:0 0 24px;font-family:'Source Sans 3', 'Segoe UI', Helvetica, Arial, sans-serif;font-size:14px;line-height:20px;word-break:break-all;" class="ve-muted"><a href="{{ .ConfirmationURL }}" target="_blank" style="color:#583c63;text-decoration:underline;" class="ve-link">{{ .ConfirmationURL }}</a></p>
-              <p style="margin:0 0 24px;font-family:'Source Sans 3', 'Segoe UI', Helvetica, Arial, sans-serif;font-size:14px;line-height:20px;color:#625968;" class="ve-muted">This link works once and expires soon.</p>
-              <hr class="ve-rule" style="margin:0 0 20px;border:0;border-top:1px solid #ded5e2;">
-              <p style="margin:0;font-family:'Source Sans 3', 'Segoe UI', Helvetica, Arial, sans-serif;font-size:14px;line-height:20px;color:#625968;" class="ve-muted">If you weren’t expecting this invitation, you can ignore this email.</p>
+              <p style="margin:16px 0 0;font-family:'Source Sans 3', 'Segoe UI', Helvetica, Arial, sans-serif;font-size:13px;line-height:20px;"><a href="{{ .SiteURL }}" target="_blank" style="color:#625968;text-decoration:none;" class="ve-muted">Back to welcome</a></p>
+              <p style="margin:22px 0 0;padding-top:18px;border-top:1px solid #ded5e2;font-family:'Source Sans 3', 'Segoe UI', Helvetica, Arial, sans-serif;font-size:12px;line-height:18px;color:#625968;word-break:break-all;" class="ve-muted ve-rule">Button not working? Copy this link into your browser:<br><a href="{{ .ConfirmationURL }}" target="_blank" style="color:#625968;text-decoration:underline;" class="ve-muted">{{ .ConfirmationURL }}</a></p>
             </td>
           </tr>
           <tr>
-            <td class="ve-footer" style="padding:20px 4px 0;font-family:'Source Sans 3', 'Segoe UI', Helvetica, Arial, sans-serif;font-size:13px;line-height:20px;color:#625968;">
-              Let curiosity lead.<br>
-              <a href="{{ .SiteURL }}/terms" target="_blank" style="color:#625968;text-decoration:underline;">Terms</a> &middot;
-              <a href="{{ .SiteURL }}/privacy" target="_blank" style="color:#625968;text-decoration:underline;">Privacy</a> &middot;
-              <a href="{{ .SiteURL }}/support" target="_blank" style="color:#625968;text-decoration:underline;">Support</a>
+            <td align="center" class="ve-legal" style="padding:22px 0 0;font-family:'Source Sans 3', 'Segoe UI', Helvetica, Arial, sans-serif;font-size:11px;line-height:16px;color:#625968;">
+              <a href="{{ .SiteURL }}/terms" target="_blank" style="color:#625968;text-decoration:none;">Terms</a>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+              <a href="{{ .SiteURL }}/privacy" target="_blank" style="color:#625968;text-decoration:none;">Privacy</a>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+              <a href="{{ .SiteURL }}/support" target="_blank" style="color:#625968;text-decoration:none;">Support</a>
             </td>
           </tr>
         </table>
