@@ -13,6 +13,10 @@ OAUTH_SIGNUP_PROOF_SECRET
 SUPABASE_SERVICE_ROLE_KEY
 ```
 
+Production flags: `NEXT_PUBLIC_SUPABASE_AUTH_CAPTCHA=enforced` (see Supabase
+CAPTCHA below) and `NEXT_PUBLIC_GOOGLE_AUTH_ENABLED=true` (owner decision,
+15 Dec 2026: Google sign-in is offered through the protected signup path).
+
 `NEXT_PUBLIC_SUPABASE_ANON_KEY` remains accepted as a legacy substitute for
 `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
 
@@ -21,11 +25,35 @@ signing. Production cannot.
 
 ## Supabase CAPTCHA
 
-Supabase Auth CAPTCHA must be enabled in the linked Supabase project dashboard
-for direct Auth API signup protection. The app verifies Turnstile before calling
-Auth and also passes the CAPTCHA token to `auth.signUp`, so dashboard-level
-CAPTCHA enforcement remains the final boundary for direct Auth API calls that
-bypass the app route.
+A Turnstile token can be redeemed once, so each request has exactly one verifier
+(#143, `lib/auth-captcha.ts`):
+
+| Mode | Who verifies | Requests that carry a token |
+| --- | --- | --- |
+| Not enforced (default) | The app: `/api/auth/signup` and `/api/auth/oauth-signup/prepare` | Signup and Google signup only |
+| `NEXT_PUBLIC_SUPABASE_AUTH_CAPTCHA=enforced` | Supabase Auth, with Turnstile as its CAPTCHA provider | Signup, password sign-in, password reset and confirmation resend; Google signup still verifies its own token, because Supabase does not check CAPTCHA on OAuth |
+
+In enforced mode the signup route requires a token but does not redeem it; it
+forwards it to `auth.signUp`. Sign-in, reset and resend views render an
+interaction-only widget, which stays hidden unless Cloudflare needs the visitor
+to interact. Signup keeps its visible check.
+
+Enforcement is the final boundary for direct Auth API calls that bypass the app,
+so production must run enforced. Enable it in this order:
+
+1. Deploy the app with the flag unset. Behaviour is unchanged.
+2. In Supabase (Authentication > Attack Protection), enable CAPTCHA with provider
+   Cloudflare Turnstile and the widget's secret key.
+3. Immediately set `NEXT_PUBLIC_SUPABASE_AUTH_CAPTCHA=enforced` in Vercel
+   Production and redeploy. Signup fails during the gap between steps 2 and 3,
+   because both sides would try to redeem one token, so keep the gap short.
+4. Smoke-test signup, sign-in, password reset and resend in a normal browser.
+
+To roll back, disable Supabase CAPTCHA, unset the flag and redeploy. Automated
+browsers can be refused by Turnstile (error 300010); test by hand.
+
+Supabase's minimum password length must match the app's 8 characters
+(Authentication > Providers > Email).
 
 Do not treat `auth.users.raw_user_meta_data` as a proof source. User metadata is
 client-settable and is only safe for profile display fields such as name/avatar,
@@ -74,3 +102,33 @@ After changing the generator:
 Link templates keep Supabase's `{{ .ConfirmationURL }}`, so the existing
 `/auth/callback` code exchange is unchanged. Marks, the font and footer links use
 `{{ .SiteURL }}`, which must remain the production origin.
+
+## Security headers
+
+`lib/security-headers.ts` applies these to every route through `next.config.ts`
+(#145):
+
+- enforced: `X-Content-Type-Options: nosniff`,
+  `Referrer-Policy: strict-origin-when-cross-origin`, `X-Frame-Options: DENY` and
+  `Content-Security-Policy: frame-ancestors 'none'`;
+- report-only: a full `Content-Security-Policy-Report-Only` allowing this origin,
+  Cloudflare Turnstile, the Supabase API and Realtime origins, and Unsplash
+  images. Private media is proxied through `/api/media`, so it needs no extra
+  source.
+
+CSP rollout plan:
+1. Run report-only in production and check the browser console on the entry,
+   lesson, media, admin, organisation and notification screens.
+2. Replace `'unsafe-inline'` scripts with per-request nonces, which Next.js
+   supports through middleware.
+3. Add a reporting endpoint if console checks are not enough.
+4. Enforce the policy once no legitimate violations remain.
+
+`tests/unit/security-headers.test.mjs` asserts the headers.
+
+## Auth redirect allow list
+
+The production Supabase project allows redirects only to
+`https://project-ve.vercel.app/**`. Local development uses a separate local
+Supabase project (`supabase/config.toml`), so production keeps no localhost
+entries.

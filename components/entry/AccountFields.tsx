@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { entryCopy as C } from "@/features/entry/copy";
 import type { AccountFormController } from "@/features/entry/use-account-form";
+import { authCaptchaContainerId } from "@/features/entry/use-auth-captcha";
 export function AccountFields({ f, forgot, onForgot, xp }: { f: AccountFormController; forgot: boolean; onForgot: () => void; xp: number }) {
   const signup=f.authMode==='signup'&&!f.isPasswordRecovery&&!forgot;
   const org=f.safeNextPath.startsWith('/org/')||f.safeNextPath.startsWith('/o/');
@@ -11,7 +12,7 @@ export function AccountFields({ f, forgot, onForgot, xp }: { f: AccountFormContr
     {!forgot&&<div className="auth-field"><label htmlFor="password">{C[f.isPasswordRecovery?'AUTH.newPasswordLabel':'AUTH.passwordLabel']}</label><div className="auth-password"><input id="password" name="password" type={f.showPassword?'text':'password'} autoComplete={signup||f.isPasswordRecovery?'new-password':'current-password'} required minLength={signup||f.isPasswordRecovery?8:undefined} maxLength={128} disabled={f.isLoading} value={f.password} onChange={e=>f.setPassword(e.target.value)} placeholder={C[f.isPasswordRecovery?'AUTH.newPasswordPlaceholder':'AUTH.passwordPlaceholder']}/><button type="button" aria-label={C[f.showPassword?'AUTH.hidePassword':'AUTH.showPassword']} onClick={()=>f.setShowPassword(!f.showPassword)}>{C[f.showPassword?'AUTH.hide':'AUTH.show']}</button></div>{(signup||f.isPasswordRecovery)&&<p className="auth-hint">{C['AUTH.passwordHelp']}</p>}</div>}
     {!signup&&!forgot&&!f.isPasswordRecovery&&<div className="auth-options"><label><input type="checkbox" checked={f.remember} onChange={e=>f.setRemember(e.target.checked)} disabled={f.isLoading}/>{C['AUTH.remember']}</label><button type="button" disabled={f.isLoading} onClick={onForgot}>{C['AUTH.forgotLink']}</button></div>}
     {signup&&<label className="auth-consent"><input type="checkbox" required checked={f.acceptedTerms} disabled={f.isLoading} onChange={e=>f.setAcceptedTerms(e.target.checked)}/><span>{C['AUTH.termsLead']} <Link href="/terms">{C['AUTH.terms']}</Link> {C['AUTH.termsJoin']} <Link href="/privacy">{C['AUTH.privacyPolicy']}</Link>.</span></label>}
-    {signup&&f.turnstileSiteKey&&<div id="project-ve-turnstile"/>}
+    {(f.captchaContext==='signup'||f.captchaContext==='login'||f.captchaContext==='forgot')&&<div id={authCaptchaContainerId}/>}
     {f.message&&<div className="auth-message is-error" role="alert">{f.message}{f.canResendConfirmation&&<button type="button" disabled={f.isLoading} onClick={()=>void f.resend()}>{C['AUTH.confirmResend']}</button>}</div>}
     {f.successMessage&&!forgot&&<p className="auth-message" role="status">{f.successMessage}</p>}
     {f.isDemoMode&&<p className="state-help">Demo mode is active. No live account or redeemable XP is created.</p>}

@@ -4,6 +4,7 @@ import { getSafeAuthNextPath } from "@/lib/auth-redirect";
 import { normalizeEmailInput, sanitizePlainTextInput } from "@/lib/input-safety";
 import { normalizeReferralInviteKind, normalizeReferralInviteToken } from "@/lib/referral-invites";
 import { getRiskContext, verifyTurnstileToken } from "@/lib/auth-risk";
+import { isSupabaseAuthCaptchaEnforced, toFriendlyAuthError } from "@/lib/auth-captcha";
 import {
   getOptionalStringField,
   getStringField,
@@ -68,7 +69,13 @@ export async function POST(request: NextRequest) {
 
   const { ipAddress, ipHash, deviceHash } = getRiskContext(request);
   const emailDomain = email.split("@")[1] ?? "";
-  const captchaPassed = await verifyTurnstileToken(captchaToken, ipAddress);
+  // A Turnstile token is single-use. When Supabase Auth CAPTCHA is enforced,
+  // Supabase verifies it during signUp, so the route only requires one to be
+  // present. Otherwise the route verifies it here (lib/auth-captcha.ts).
+  const supabaseVerifiesCaptcha = isSupabaseAuthCaptchaEnforced();
+  const captchaPassed = supabaseVerifiesCaptcha
+    ? Boolean(captchaToken)
+    : await verifyTurnstileToken(captchaToken, ipAddress);
 
   if (!captchaPassed) {
     return NextResponse.json(
@@ -105,7 +112,9 @@ export async function POST(request: NextRequest) {
     email,
     password,
     options: {
-      captchaToken: captchaToken ?? undefined,
+      // Forward the token only when Supabase is its verifier; otherwise it was
+      // already redeemed above.
+      captchaToken: supabaseVerifiesCaptcha ? captchaToken ?? undefined : undefined,
       emailRedirectTo: `${request.nextUrl.origin}/auth/callback?next=${encodeURIComponent(
         confirmedLoginPath,
       )}`,
@@ -118,7 +127,7 @@ export async function POST(request: NextRequest) {
   });
 
   if (error) {
-    return NextResponse.json({ error: error.message }, { status: 400 });
+    return NextResponse.json({ error: toFriendlyAuthError(error.message) }, { status: 400 });
   }
 
   return NextResponse.json({
