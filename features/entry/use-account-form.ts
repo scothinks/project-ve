@@ -17,18 +17,26 @@ import {
 } from "@/lib/referral-invites";
 import { createSupabaseBrowserClient } from "@/lib/supabase";
 
-import { useSignupCaptcha } from "./use-signup-captcha";
+import {
+  authCaptchaRequiredMessage,
+  getAuthCaptchaContext,
+  isSupabaseAuthCaptchaEnforced,
+  toFriendlyAuthError,
+} from "@/lib/auth-captcha";
+import { useAuthCaptcha } from "./use-auth-captcha";
 import { serializeCookieHeader } from "@supabase/ssr";
 import { sessionPersistenceCookie } from "@/lib/auth-session-persistence";
 import { authStorage } from "./storage";
 
 const turnstileSiteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
 const isGoogleAuthEnabled = process.env.NEXT_PUBLIC_GOOGLE_AUTH_ENABLED === "true";
+const supabaseAuthCaptchaEnforced = isSupabaseAuthCaptchaEnforced(process.env.NEXT_PUBLIC_SUPABASE_AUTH_CAPTCHA);
 
 type LoginFormProps = {
   isDemoMode: boolean;
   nextPath: string;
   initialMode: "login" | "signup";
+  forgot?: boolean;
 };
 
 type PendingAction = "submit" | "google" | "forgot" | "resend" | "redirect";
@@ -38,7 +46,7 @@ type ReferralAcceptResult = {
   destination?: string | null;
 };
 
-export function useAccountForm({ isDemoMode, nextPath, initialMode }: LoginFormProps) {
+export function useAccountForm({ isDemoMode, nextPath, initialMode, forgot = false }: LoginFormProps) {
   const browserSupabase = useMemo(() => createSupabaseBrowserClient(), []);
   const supabase = isDemoMode ? null : browserSupabase;
   const safeNextPath = getSafeAuthNextPath(nextPath);
@@ -57,7 +65,24 @@ export function useAccountForm({ isDemoMode, nextPath, initialMode }: LoginFormP
   const [emailConfirmed, setEmailConfirmed] = useState(false);
   const [isPasswordRecovery, setIsPasswordRecovery] = useState(false);
   const [canResendConfirmation, setCanResendConfirmation] = useState(false);
-  const { captchaToken, setCaptchaToken, turnstileWidgetId } = useSignupCaptcha(authMode === "signup" && !confirmationEmail && !emailConfirmed);
+  const captchaContext = getAuthCaptchaContext({
+    hasSiteKey: Boolean(turnstileSiteKey),
+    enforced: supabaseAuthCaptchaEnforced,
+    authMode,
+    forgot,
+    resetEmailSent: forgot && Boolean(successMessage),
+    confirmationEmail: Boolean(confirmationEmail),
+    emailConfirmed,
+    isPasswordRecovery,
+  });
+  const { captchaToken, takeCaptchaToken, resetCaptcha } = useAuthCaptcha(captchaContext);
+  // Signup keeps its own visible check. Other enforced contexts attach a fresh
+  // token for Supabase to verify; null means no token arrived in time.
+  const supabaseCaptchaOptions = async (): Promise<{ captchaToken?: string } | null> => {
+    if (!captchaContext || captchaContext === "signup") return {};
+    const token = await takeCaptchaToken();
+    return token ? { captchaToken: token } : null;
+  };
   const [pendingAction, setPendingAction] = useState<PendingAction | null>(null);
   const [initialized, setInitialized] = useState(false);
   const isLoading = !initialized || pendingAction !== null;
@@ -306,9 +331,8 @@ export function useAccountForm({ isDemoMode, nextPath, initialMode }: LoginFormP
 
       if (!response.ok) {
         setPendingAction(null);
-        window.turnstile?.reset(turnstileWidgetId ?? undefined);
-        setCaptchaToken(null);
-        setMessage(data.error ?? "Could not create account.");
+        resetCaptcha();
+        setMessage(toFriendlyAuthError(data.error ?? "Could not create account."));
         return;
       }
 
@@ -333,15 +357,25 @@ export function useAccountForm({ isDemoMode, nextPath, initialMode }: LoginFormP
       return;
     }
 
+    const loginCaptcha = await supabaseCaptchaOptions();
+
+    if (!loginCaptcha) {
+      setPendingAction(null);
+      setMessage(authCaptchaRequiredMessage);
+      return;
+    }
+
     document.cookie = serializeCookieHeader(sessionPersistenceCookie, remember ? "persistent" : "session", {path: "/", sameSite: "lax", secure: location.protocol === "https:", maxAge: 60*60*24*365});
     const { error } = await supabase.auth.signInWithPassword({
       email: safeEmail,
       password,
+      options: loginCaptcha,
     });
 
     if (error) {
       setPendingAction(null);
-      setMessage(error.message);
+      if (loginCaptcha.captchaToken) resetCaptcha();
+      setMessage(toFriendlyAuthError(error.message));
       setCanResendConfirmation(error.message.toLowerCase().includes("email not confirmed"));
       return;
     }
@@ -404,8 +438,7 @@ export function useAccountForm({ isDemoMode, nextPath, initialMode }: LoginFormP
 
       if (!response.ok) {
         setPendingAction(null);
-        window.turnstile?.reset(turnstileWidgetId ?? undefined);
-        setCaptchaToken(null);
+        resetCaptcha();
         setMessage(data.error ?? "Could not start Google signup.");
         return;
       }
@@ -447,18 +480,27 @@ export function useAccountForm({ isDemoMode, nextPath, initialMode }: LoginFormP
 
     setPendingAction("forgot");
     setMessage(null);
-    setSuccessMessage(null);
+
+    const resetCaptchaOptions = await supabaseCaptchaOptions();
+
+    if (!resetCaptchaOptions) {
+      setPendingAction(null);
+      setMessage(authCaptchaRequiredMessage);
+      return;
+    }
 
     const { error } = await supabase.auth.resetPasswordForEmail(safeEmail, {
       redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(
         buildLoginPath({ reset: "1" }),
       )}`,
+      ...resetCaptchaOptions,
     });
 
     setPendingAction(null);
+    if (resetCaptchaOptions.captchaToken) resetCaptcha();
 
     if (error) {
-      setMessage(error.message);
+      setMessage(toFriendlyAuthError(error.message));
       return;
     }
 
@@ -488,10 +530,19 @@ export function useAccountForm({ isDemoMode, nextPath, initialMode }: LoginFormP
     setMessage(null);
     setSuccessMessage(null);
 
+    const resendCaptchaOptions = await supabaseCaptchaOptions();
+
+    if (!resendCaptchaOptions) {
+      setPendingAction(null);
+      setMessage(authCaptchaRequiredMessage);
+      return;
+    }
+
     const { error } = await supabase.auth.resend({
       type: "signup",
       email: safeEmail,
       options: {
+        ...resendCaptchaOptions,
         emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(
           buildConfirmedLoginPath({
             nextPath: safeNextPath,
@@ -503,9 +554,10 @@ export function useAccountForm({ isDemoMode, nextPath, initialMode }: LoginFormP
     });
 
     setPendingAction(null);
+    if (resendCaptchaOptions.captchaToken) resetCaptcha();
 
     if (error) {
-      setMessage(error.message);
+      setMessage(toFriendlyAuthError(error.message));
       return;
     }
 
@@ -561,7 +613,7 @@ export function useAccountForm({ isDemoMode, nextPath, initialMode }: LoginFormP
     showPassword, setShowPassword, acceptedTerms, setAcceptedTerms, remember, setRemember,
     referralCode, referralKind, message, successMessage, confirmationEmail, emailConfirmed,
     isPasswordRecovery, canResendConfirmation, pendingAction, isLoading, isRedirecting,
-    turnstileSiteKey, isGoogleAuthEnabled, isDemoMode, safeNextPath,
+    turnstileSiteKey, captchaContext, isGoogleAuthEnabled, isDemoMode, safeNextPath,
     submit: (event: FormEvent<HTMLFormElement>) => run(() => handleLogin(event)),
     google: () => run(handleGoogleLogin), forgot: () => run(handleForgotPassword),
     resend: () => run(handleResendConfirmation),
