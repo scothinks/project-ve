@@ -1,11 +1,17 @@
 import { spawnSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { dirname, join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
+import { normalizeDatabaseTypes } from './database-types-normalize.mjs';
 
 const scriptDir = dirname(fileURLToPath(import.meta.url));
 const repoRoot = join(scriptDir, '..');
-const committedPath = join(repoRoot, 'types', 'database.ts');
+const committedFlag = process.argv.indexOf('--committed');
+// Hosted qualification runs this checker from the workflow revision against the
+// release revision's committed types, so the path can be supplied explicitly.
+const committedPath = committedFlag >= 0
+  ? resolve(process.argv[committedFlag + 1])
+  : join(repoRoot, 'types', 'database.ts');
 const generatedPath = '/tmp/project-ve-generated-database.normalized.ts';
 const committedNormalizedPath = '/tmp/project-ve-committed-database.normalized.ts';
 
@@ -22,17 +28,6 @@ if (!generated.includes('export type Database')) {
     'No Supabase Database type was received on stdin. Ensure Supabase CLI authentication, network access, and project configuration are available.',
   );
   process.exit(1);
-}
-
-function normalizeDatabaseTypes(input) {
-  return (
-    input
-      .replace(
-        /(export type Database = \{\n)(?:  \/\/ Allows[^\n]*\n  \/\/ instead[^\n]*\n  __InternalSupabase: \{\n    PostgrestVersion: "[^"]+"\n  \}\n)?  public: \{/,
-        '$1  public: {',
-      )
-      .trimEnd() + '\n'
-  );
 }
 
 const normalizedGenerated = normalizeDatabaseTypes(generated);

@@ -196,7 +196,7 @@ record(
     "VERCEL_AUTOMATION_BYPASS_SECRET",
     "SUPABASE_ACCESS_TOKEN",
     "test:release:migration:hosted",
-    "db:types:check:ci",
+    "check-database-types.mjs --committed types/database.ts",
     "qualify-ai-authoring-hosted.mjs",
     "Run read-only media cutover smoke",
   ])

@@ -64,9 +64,18 @@ jobs:
       - name: Inspect hosted migration ledger and recovery boundary
         if: always()
         run: npm run test:release:migration:hosted -- --out artifacts/ai-authoring-hosted-migration.json
+      - name: Check out qualification tooling from the workflow revision
+        if: always()
+        uses: actions/checkout@v7
+        with:
+          path: .qualification-tooling
+          sparse-checkout: scripts
       - name: Compare hosted generated types with the committed contract
         if: always()
-        run: npm run db:types:check:ci
+        run: |
+          set -o pipefail
+          node scripts/supabase-cli.mjs gen types typescript --project-id "$SUPABASE_PROJECT_REF" --schema public \
+            | node .qualification-tooling/scripts/check-database-types.mjs --committed types/database.ts
       - name: Qualify hosted identity, protection, worker boundary, and pilot follow-ups
         if: always()
         run: |

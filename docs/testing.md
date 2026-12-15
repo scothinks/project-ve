@@ -24,12 +24,12 @@ CLI authentication, so run it whenever migrations are pushed.
 
 The regular CI `database-types` job checks local replay instead
 (`db:reset` then `db:types:local:check`). The hosted equivalent runs in the
-manual **Hosted AI Authoring Qualification** workflow, against the exact
-checked-out release revision:
-
-```bash
-npm run db:types:check:ci
-```
+manual **Hosted AI Authoring Qualification** workflow. It generates types from the
+hosted schema and compares them with the release revision's `types/database.ts`,
+using the checker from the workflow revision. `npm run db:types:check:ci` is the
+equivalent local command. The checker ignores only generator-version presentation
+(`__InternalSupabase`, `ComputedFields: never`, `NonNullable<Json>`); see
+`scripts/database-types-normalize.mjs` and its unit test.
 
 That workflow uses the repository-level secrets below. Hosted schema/type drift,
 or a missing or rejected token, fails the run; nothing is skipped silently.
