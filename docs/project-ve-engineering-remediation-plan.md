@@ -18,8 +18,8 @@ immutable asset retention, rollback evidence and signed-in pricing confirmation.
 Hosted qualification run 49429097834 against `d9c008e` passed release readiness
 (9/9), deployment identity, runtime protection and worker denial. The migration
 ledger audit and media smoke were blocked by HTTP 401 from the Supabase
-Management API: the `SUPABASE_ACCESS_TOKEN` secret in the workflow's `Preview`
-environment must be replaced before rerunning. Tracking is in
+Management API: the repository-level `SUPABASE_ACCESS_TOKEN` Actions secret (it
+is not a `Preview` environment secret) must be replaced before rerunning. Tracking is in
 #102 (identity release), #61/#62 (release ledger and hosted smoke) and #63/#71
 (AI pilot). Implementation issues #91, #96–#101 and #116–#123 are closed with
 evidence. P2 remains closed pending #66.
