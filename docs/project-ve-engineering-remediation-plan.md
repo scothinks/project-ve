@@ -1,5 +1,25 @@
 # Project Ve Engineering Remediation Plan
 
+## Production deployment status, 2026-12-15
+
+Vercel production (`project-ve.vercel.app`) serves `d9c008e`, the merge of
+PR #142. It was deployed automatically when `main` advanced on 2026-09-12 and is
+READY. The previous production build, `fcb375f` (PR #111), remains a rollback
+candidate. No runtime errors were recorded in the seven days before this check.
+The application changes below that were described as "awaiting app rollout" or
+"not deployed" are therefore live: background sample XP, the welcome reward card,
+connected identity entry, the outline action hierarchy, safe pricing diagnostics
+and Reward Economy A–H. No runtime flag changed. The guided-guidance flag and the
+AI authoring pilot remain off unless separately activated.
+
+This deployment was not preceded by a recorded hosted release authorisation.
+Hosted qualification is still outstanding: auth/environment configuration,
+immutable asset retention, rollback evidence, the read-only hosted qualification
+workflow against `d9c008e`, and signed-in pricing confirmation. Tracking is in
+#102 (identity release), #61/#62 (release ledger and hosted smoke) and #63/#71
+(AI pilot). Implementation issues #91, #96–#101 and #116–#123 are closed with
+evidence. P2 remains closed pending #66.
+
 ## Background sample XP, 2026-09-12
 
 The user authorised the hosted welcome migration and replacing the saving screen
