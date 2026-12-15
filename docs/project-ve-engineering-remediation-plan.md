@@ -15,7 +15,10 @@ AI authoring pilot remain off unless separately activated.
 This deployment was not preceded by a recorded hosted release authorisation.
 Remaining hosted checks: auth/environment configuration,
 immutable asset retention, rollback evidence, signed-in pricing confirmation,
-type parity and forward replay (#61) and the account-based hosted smoke (#62).
+and the account-based hosted smoke (#62). The #61 release record
+([evidence](evidence/release/d9c008e-release-record-2026-12-15.md)) pins the
+revision and migration manifest, finds no declared-schema drift, and records the
+app-only rollback plan to `fcb375f`.
 Hosted qualification run 49433519885 against `d9c008e` passed: release readiness
 (9/9), hosted migration ledger and recovery boundary, deployment identity,
 runtime protection, worker denial and the read-only media smoke (16 versions and

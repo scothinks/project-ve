@@ -16,6 +16,9 @@ const older = `export type Database = {
         }
       }
     }
+    Functions: {
+      current_user_is_admin: { Args: never; Returns: boolean }
+    }
   }
 }
 `;
@@ -40,6 +43,12 @@ const newer = `export type Database = {
         }
       }
     }
+    Functions: {
+      current_user_is_admin: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
+    }
   }
 }
 `;
@@ -54,6 +63,9 @@ test('real schema differences still differ after normalisation', () => {
 
   const computedField = newer.replace('ComputedFields: never', 'ComputedFields: {\n          score: number\n        }');
   assert.notEqual(normalizeDatabaseTypes(computedField), normalizeDatabaseTypes(older));
+
+  const argumentsAdded = older.replace('{ Args: never; Returns: boolean }', '{ Args: { p_id: string }; Returns: boolean }');
+  assert.notEqual(normalizeDatabaseTypes(argumentsAdded), normalizeDatabaseTypes(older));
 
   const columnAdded = older.replace('id: string\n', 'id: string\n          title: string\n');
   assert.notEqual(normalizeDatabaseTypes(columnAdded), normalizeDatabaseTypes(older));
