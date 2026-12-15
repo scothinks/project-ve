@@ -22,21 +22,23 @@ build.
 the linked database schema. It requires a linked Supabase project and Supabase
 CLI authentication, so run it whenever migrations are pushed.
 
-GitHub Actions runs the equivalent CI command:
+The regular CI `database-types` job checks local replay instead
+(`db:reset` then `db:types:local:check`). `npm run db:types:check:ci` is the
+equivalent of the linked check for a given `SUPABASE_PROJECT_REF`; neither linked
+command runs in CI. The checker ignores only generator presentation
+(`__InternalSupabase`, `ComputedFields: never`, `NonNullable<Json>`,
+`Args: Record<PropertyKey, never>`); see `scripts/database-types-normalize.mjs`
+and its unit test.
 
-```bash
-npm run db:types:check:ci
-```
-
-The CI job requires these repository secrets:
-
-```text
-SUPABASE_ACCESS_TOKEN
-SUPABASE_PROJECT_REF
-```
-
-When both are present, schema/type drift blocks the workflow. If either secret
-is absent, the job emits a notice and skips only the linked Supabase drift check.
+Known limit, verified 2026-12-15 against hosted `d9c008e`: the hosted generator
+omits nine relationships that the local superuser generator infers through
+`public.learner_lesson_page_references`. That view reads
+`private.published_lesson_pages`; the likely cause is that the hosted generator
+cannot inspect that private view, from which every API role is revoked. They are
+inferred, not declared, and the application does not embed through
+that view. A linked check therefore reports only those nine relationships. Treat
+any other difference as drift. Hosted schema parity is established by the hosted
+migration-ledger audit in the qualification workflow, not by byte-identical types.
 
 `npm run db:verify:local` resets the local database from `supabase/migrations`,
 checks locally generated public-schema types against `types/database.ts`, and

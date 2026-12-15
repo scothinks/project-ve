@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="x-apple-disable-message-reformatting">
+  <meta name="color-scheme" content="light dark">
+  <meta name="supported-color-schemes" content="light dark">
+  <title>Your Project VE sign-in link</title>
+  <style>
+    @font-face { font-family: 'Source Sans 3'; font-style: normal; font-weight: 200 900; font-display: swap; src: url('{{ .SiteURL }}/fonts/source-sans/SourceSans3.woff2') format('woff2'); }
+    body { margin: 0; padding: 0; width: 100%; -webkit-text-size-adjust: 100%; }
+    @media (max-width: 600px) {
+      .ve-card { padding: 28px 24px !important; border-radius: 16px !important; }
+      .ve-heading { font-size: 28px !important; }
+      .ve-brand { font-size: 18px !important; }
+    }
+    @media (prefers-color-scheme: dark) {
+      .ve-body { background-color: #211b26 !important; }
+      .ve-canvas { background-color: #211b26 !important; background-image: radial-gradient(ellipse at 50% 18%, #32273c, transparent 65%) !important; }
+      .ve-card { background-color: #342c3b !important; border-color: #514658 !important; box-shadow: none !important; }
+      .ve-text, .ve-heading, .ve-code, .ve-text a { color: #f6f3ed !important; }
+      .ve-muted, .ve-muted a, .ve-legal a { color: #c4b9ca !important; }
+      .ve-rule { border-color: #514658 !important; }
+      .ve-button-cell { background-color: #d6bce2 !important; }
+      .ve-button { color: #281b2e !important; }
+      .ve-code { background-color: #43314e !important; }
+      .ve-mark-light { display: none !important; }
+      .ve-mark-dark { display: block !important; }
+    }
+  </style>
+</head>
+<body class="ve-body" style="margin:0;padding:0;background-color:#f7f5fa;">
+  <div style="display:none;max-height:0;overflow:hidden;opacity:0;mso-hide:all;">Use this link to sign in to Project VE.</div>
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" bgcolor="#f7f5fa" class="ve-canvas" style="background-color:#f7f5fa;background-image:radial-gradient(ellipse at 50% 18%, #ece5f5, transparent 65%);">
+    <tr>
+      <td align="center" style="padding:28px 16px 40px;">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:440px;">
+          <tr>
+            <td style="padding:0 0 26px;">
+              <a href="{{ .SiteURL }}" target="_blank" style="text-decoration:none;color:#252327;" class="ve-text">
+                <table role="presentation" cellspacing="0" cellpadding="0" border="0">
+                  <tr>
+                    <td style="padding-right:10px;vertical-align:middle;">
+                      <img src="{{ .SiteURL }}/brand/aperture-a2-ink-96.png" width="24" height="24" alt="" class="ve-mark-light" style="display:block;width:24px;height:24px;border:0;">
+                      <!--[if !mso]><!--><img src="{{ .SiteURL }}/brand/aperture-a2-light-96.png" width="24" height="24" alt="" class="ve-mark-dark" style="display:none;width:24px;height:24px;border:0;"><!--<![endif]-->
+                    </td>
+                    <td style="vertical-align:middle;font-family:'Source Sans 3', 'Segoe UI', Helvetica, Arial, sans-serif;font-size:21px;line-height:24px;font-weight:600;letter-spacing:-0.4px;color:#252327;white-space:nowrap;" class="ve-text ve-brand" aria-label="Project VE">project <span style="font-weight:600;">v<span style="font-weight:500;">/</span>e</span></td>
+                  </tr>
+                </table>
+              </a>
+            </td>
+          </tr>
+          <tr>
+            <td class="ve-card" style="padding:35px;background-color:#ffffff;border:1px solid #ded5e2;border-radius:20px;box-shadow:0 16px 45px rgba(88,60,99,0.12);">
+              <h1 class="ve-heading" style="margin:0;font-family:'Source Sans 3', 'Segoe UI', Helvetica, Arial, sans-serif;font-size:30px;line-height:1.15;font-weight:620;letter-spacing:-0.7px;color:#252327;">Sign in to Project VE</h1>
+              <p style="margin:9px 0 0;font-family:'Source Sans 3', 'Segoe UI', Helvetica, Arial, sans-serif;font-size:15px;line-height:1.55;color:#625968;" class="ve-muted">Use this link to sign in as <strong>{{ .Email }}</strong>.</p>
+              <p style="margin:18px 0 0;font-family:'Source Sans 3', 'Segoe UI', Helvetica, Arial, sans-serif;font-size:13px;line-height:1.6;color:#625968;" class="ve-muted">This link works once and expires soon. If you didn’t ask to sign in, you can ignore this email.</p>
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:25px 0 0;">
+                <tr>
+                  <td align="center" bgcolor="#583c63" style="border-radius:8px;" class="ve-button-cell">
+                    <a href="{{ .ConfirmationURL }}" target="_blank" style="display:block;padding:14px 18px;font-family:'Source Sans 3', 'Segoe UI', Helvetica, Arial, sans-serif;font-size:14px;line-height:19px;font-weight:600;color:#fffdf9;text-decoration:none;text-align:center;border-radius:8px;" class="ve-button">Sign in</a>
+                  </td>
+                </tr>
+              </table>
+              <p style="margin:16px 0 0;font-family:'Source Sans 3', 'Segoe UI', Helvetica, Arial, sans-serif;font-size:13px;line-height:20px;"><a href="{{ .SiteURL }}/login" target="_blank" style="color:#625968;text-decoration:none;" class="ve-muted">Back to sign in</a></p>
+              <p style="margin:22px 0 0;padding-top:18px;border-top:1px solid #ded5e2;font-family:'Source Sans 3', 'Segoe UI', Helvetica, Arial, sans-serif;font-size:12px;line-height:18px;color:#625968;word-break:break-all;" class="ve-muted ve-rule">Button not working? Copy this link into your browser:<br><a href="{{ .ConfirmationURL }}" target="_blank" style="color:#625968;text-decoration:underline;" class="ve-muted">{{ .ConfirmationURL }}</a></p>
+            </td>
+          </tr>
+          <tr>
+            <td align="center" class="ve-legal" style="padding:22px 0 0;font-family:'Source Sans 3', 'Segoe UI', Helvetica, Arial, sans-serif;font-size:11px;line-height:16px;color:#625968;">
+              <a href="{{ .SiteURL }}/terms" target="_blank" style="color:#625968;text-decoration:none;">Terms</a>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+              <a href="{{ .SiteURL }}/privacy" target="_blank" style="color:#625968;text-decoration:none;">Privacy</a>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+              <a href="{{ .SiteURL }}/support" target="_blank" style="color:#625968;text-decoration:none;">Support</a>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

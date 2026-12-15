@@ -2,6 +2,7 @@ import { spawnSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
+import { normalizeDatabaseTypes } from './database-types-normalize.mjs';
 
 const scriptDir = dirname(fileURLToPath(import.meta.url));
 const repoRoot = join(scriptDir, '..');
@@ -22,17 +23,6 @@ if (!generated.includes('export type Database')) {
     'No Supabase Database type was received on stdin. Ensure Supabase CLI authentication, network access, and project configuration are available.',
   );
   process.exit(1);
-}
-
-function normalizeDatabaseTypes(input) {
-  return (
-    input
-      .replace(
-        /(export type Database = \{\n)(?:  \/\/ Allows[^\n]*\n  \/\/ instead[^\n]*\n  __InternalSupabase: \{\n    PostgrestVersion: "[^"]+"\n  \}\n)?  public: \{/,
-        '$1  public: {',
-      )
-      .trimEnd() + '\n'
-  );
 }
 
 const normalizedGenerated = normalizeDatabaseTypes(generated);
