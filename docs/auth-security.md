@@ -65,6 +65,23 @@ Do not treat `auth.users.raw_user_meta_data` as a proof source. User metadata is
 client-settable and is only safe for profile display fields such as name/avatar,
 not risk or authorization decisions.
 
+## Auth callback errors
+
+When Supabase Auth cannot finish a sign-in, it redirects to `/auth/callback` (or
+the Site URL) with `error`, `error_code` and `error_description` and no code.
+`lib/auth-callback-error.ts` turns that into a fixed message on `/login`: an
+expired link, a cancelled sign-in, or a general failure. Provider text such as
+`error_description` is never shown. The callback logs only `error` and
+`error_code`. Look for the cause in the Supabase Auth and Postgres logs.
+
+Google sign-up failed in production on 15 Dec 2026 for this reason. Supabase
+returned `server_error` because `public.sanitize_url_value` used a regex
+repetition bound of 1,000, and Postgres rejects bounds above 255 (2201B). Google
+always supplies a profile picture, so creating the profile in `handle_new_user`
+failed. Migration `20261215120000_fix_sanitize_url_value_repetition_bound.sql`
+checks the length separately. `supabase/tests/database/profile_url_sanitization.sql`
+covers it.
+
 ## Auth emails
 
 Production sends Supabase Auth email through Resend as custom SMTP (#144).
