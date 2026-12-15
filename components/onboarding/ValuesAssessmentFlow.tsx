@@ -237,8 +237,8 @@ export function ValuesAssessmentFlow({
   }
 
   return (
-    <div className={cn("mx-auto", isOrganization ? "max-w-[430px]" : "max-w-3xl")}>
-      <Card className={cn("p-6 md:p-7", isOrganization && "rounded-xl border-[var(--ui-border-subtle)] bg-[var(--ui-surface-soft)] shadow-none")}>
+    <div className="values-assessment-flow values-assessment-flow--default mx-auto max-w-[40rem]">
+      <Card className="values-assessment-flow__intro p-6 md:px-7 md:py-5">
         <div className="flex flex-wrap items-center gap-3">
           <span className="rounded-full border border-[var(--ui-border-subtle)] px-3 py-1 text-xs font-semibold text-[var(--ui-text-muted)]">
             About 2 minutes
@@ -247,7 +247,7 @@ export function ValuesAssessmentFlow({
             {assessment.xpAward} {unitLabel} reward
           </span>
         </div>
-        <h1 className="mt-4 text-[2rem] font-black tracking-[-0.04em] text-[var(--ui-text)]">
+        <h1 className="mt-4 text-[2rem] font-black tracking-[-0.04em] text-[var(--ui-text)] md:mt-3 md:text-[1.75rem] md:leading-[1.15]">
           {displayHeading}
         </h1>
         {contextLabel ? (
@@ -255,7 +255,7 @@ export function ValuesAssessmentFlow({
             {contextLabel}
           </p>
         ) : null}
-        <p className="mt-3 max-w-2xl text-[0.98rem] font-medium leading-7 text-[var(--ui-text-muted)]">
+        <p className="mt-3 max-w-2xl text-[0.98rem] font-medium leading-7 text-[var(--ui-text-muted)] md:mt-2 md:text-[0.95rem] md:leading-6">
           {displayIntro}
         </p>
         {errorMessage ? (
@@ -265,7 +265,7 @@ export function ValuesAssessmentFlow({
         ) : null}
       </Card>
 
-      <form action={action} className="mt-5">
+      <form action={action} className="mt-5 md:mt-4">
         <input name="assessmentVersionId" type="hidden" value={assessment.id} />
         {hiddenFields.map((field) => (
           <input key={field.name} name={field.name} type="hidden" value={field.value} />
@@ -279,13 +279,13 @@ export function ValuesAssessmentFlow({
           />
         ))}
 
-        <Card className={cn("overflow-hidden p-6 md:p-7", isOrganization && "rounded-xl border-[var(--ui-border-subtle)] bg-[var(--ui-surface)] shadow-none")} variant="quiet">
+        <Card className="values-assessment-flow__card overflow-hidden p-6 md:px-7 md:py-6" variant="quiet">
           <div className="flex items-center justify-between gap-4">
             <div>
               <p className="text-xs font-black uppercase tracking-[0.16em] text-[var(--ui-text)]">
                 Question {currentIndex + 1} of {totalQuestions}
               </p>
-              <p className="mt-2 text-sm font-semibold text-[var(--ui-text-muted)]">
+              <p className="values-assessment-flow__subtitle mt-2 text-sm font-semibold text-[var(--ui-text-muted)] md:mt-1">
                 A few quick scenarios to personalize your starting lessons.
               </p>
             </div>
@@ -294,15 +294,15 @@ export function ValuesAssessmentFlow({
             </div>
           </div>
 
-          <div className="mt-4 h-2 rounded-full bg-[var(--ui-surface-inset)]">
+          <div className="mt-4 h-2 rounded-full bg-[var(--ui-surface-inset)] md:mt-3">
             <div
               className="h-full rounded-full bg-[var(--ui-current-text)] transition-all duration-300"
               style={{ width: `${progressPercent}%` }}
             />
           </div>
 
-          <div className="mt-7">
-            <h2 className="text-[1.5rem] font-black leading-[1.28] tracking-[-0.03em] text-[var(--ui-text)]">
+          <div className="values-assessment-flow__prompt mt-7 md:mt-5">
+            <h2 className="text-[1.5rem] font-black leading-[1.28] tracking-[-0.03em] text-[var(--ui-text)] md:text-[1.375rem]">
               {question.prompt}
             </h2>
             {question.helperText ? (
@@ -312,7 +312,7 @@ export function ValuesAssessmentFlow({
             ) : null}
           </div>
 
-          <div className="mt-6 space-y-3">
+          <div className="values-assessment-flow__choices mt-6 space-y-3 md:mt-5 md:space-y-2.5">
             {question.options.map((option, optionIndex) => {
               const isSelected = selectedOptionId === option.id;
 
@@ -320,7 +320,7 @@ export function ValuesAssessmentFlow({
                 <button
                   aria-pressed={isSelected}
                   className={cn(
-                    "w-full rounded-[22px] border px-4 py-4 text-left transition",
+                    "w-full rounded-[22px] border px-4 py-4 text-left transition md:py-3",
                     isSelected
                       ? "border-[var(--ui-current-text)] bg-[var(--ui-current-bg)] shadow-[0_12px_28px_rgba(var(--ui-shadow-rgb),0.08)]"
                       : "border-[var(--ui-border-subtle)] bg-[var(--ui-surface)] hover:border-[color:color-mix(in_srgb,var(--ui-action)_30%,var(--ui-border-subtle))] hover:bg-[var(--ui-surface-raised)]",
@@ -329,10 +329,10 @@ export function ValuesAssessmentFlow({
                   onClick={() => handleSelect(option.id)}
                   type="button"
                 >
-                  <div className="flex gap-4">
+                  <div className="flex gap-4 md:items-center">
                     <div
                       className={cn(
-                        "mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full border text-sm font-black",
+                        "mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full border text-sm font-black md:mt-0",
                         isSelected
                           ? "border-[var(--ui-current-text)] bg-[var(--ui-current-text)] text-[var(--ui-on-action)]"
                           : "border-[var(--ui-border)] text-[var(--ui-text-muted)]",
@@ -356,13 +356,13 @@ export function ValuesAssessmentFlow({
             })}
           </div>
 
-          <div className="mt-8 border-t border-[var(--ui-border-subtle)] pt-5">
+          <div className="values-assessment-flow__footer mt-8 border-t border-[var(--ui-border-subtle)] pt-5 md:mt-6 md:flex md:items-center md:justify-between md:gap-6 md:pt-4">
             <div className="text-sm font-semibold leading-6 text-[var(--ui-text-muted)]">
               {isLastQuestion
                 ? "Answer the last question to unlock your starting path."
                 : "Pick the answer that feels closest to what you would do."}
             </div>
-            <div className="mt-4 grid w-full grid-cols-2 gap-3 sm:flex sm:w-auto sm:justify-end">
+            <div className="mt-4 grid w-full grid-cols-2 gap-3 sm:flex sm:w-auto sm:justify-end md:mt-0 md:shrink-0">
               <Button
                 className="w-full sm:min-w-[120px]"
                 disabled={currentIndex === 0}
