@@ -2,10 +2,13 @@
 
 ## Production deployment status, 2026-12-15
 
-Vercel production (`project-ve.vercel.app`) serves `d9c008e`, the merge of
-PR #142. It was deployed automatically when `main` advanced on 2026-09-12 and is
-READY. The previous production build, `fcb375f` (PR #111), remains a rollback
-candidate. No runtime errors were recorded in the seven days before this check.
+Vercel production (`project-ve.vercel.app`) serves `a69a1b9`, the merge of
+PR #146, deployed automatically on 2026-12-15 (`dpl_C8bQfZLs4FAQW3m9LXPwe4vzGFXb`,
+READY). PR #146 added no migrations and no application runtime code: it adds the
+branded auth email templates and their public mark and font assets, hosted
+qualification tooling and release documentation. The application baseline below
+is therefore unchanged from `d9c008e`, the merge of PR #142, deployed
+automatically on 2026-09-12, which remains the rollback candidate. No runtime errors were recorded in the seven days before this check.
 The application changes below that were described as "awaiting app rollout" or
 "not deployed" are therefore live: background sample XP, the welcome reward card,
 connected identity entry, the outline action hierarchy, safe pricing diagnostics
