@@ -154,6 +154,14 @@ rejected cover returns no row, so the page falls back to the course thumbnail.
 `media_delivery` and the projection share `private.media_published_course_cover`,
 so a cover is never listed without being deliverable, or the reverse.
 
+Hosted video hours (2026-12-23) keep settings, purchases, videos and viewing
+totals in private tables with no API-role grants. The `service_*_video_*`
+functions are server-only; the server authorises the editor before reserving, as
+it does for `service_register_media`. Reserving and finishing lock the workspace,
+so simultaneous uploads cannot share the same space. `organization_video_space`
+requires edit access and returns no platform cost or budget. Adding or
+cancelling hours and changing settings require a platform admin and are audited.
+
 `service_register_media`, `service_finish_media_deletion`,
 `service_media_inventory` and `service_close_legacy_media_buckets` are service-only.
 The last is an explicit, inventory-gated release action, not an app rendering

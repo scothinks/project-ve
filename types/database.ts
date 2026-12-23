@@ -7545,6 +7545,15 @@ export type Database = {
         }
         Returns: Json
       }
+      admin_add_video_hours: {
+        Args: {
+          p_minutes: number
+          p_organization_id: string
+          p_paid_through: string
+          p_reference: string
+        }
+        Returns: string
+      }
       admin_adjust_platform_xp_account: {
         Args: {
           p_amount: number
@@ -7645,6 +7654,10 @@ export type Database = {
           p_event_type: string
           p_reason: string
         }
+        Returns: undefined
+      }
+      admin_cancel_video_hours: {
+        Args: { p_purchase_id: string; p_reason: string }
         Returns: undefined
       }
       admin_complete_reward_inventory_batch: {
@@ -8687,6 +8700,7 @@ export type Database = {
             }
             Returns: Json
           }
+      admin_update_video_settings: { Args: { p_settings: Json }; Returns: Json }
       admin_update_xp_account_controls: {
         Args: {
           p_accounting_currency: string
@@ -9073,6 +9087,7 @@ export type Database = {
         }
         Returns: Json
       }
+      admin_video_settings: { Args: never; Returns: Json }
       aggregate_ad_events_daily: {
         Args: { p_end_date?: string; p_start_date?: string }
         Returns: Json
@@ -9616,6 +9631,10 @@ export type Database = {
         Args: { p_organization_id: string }
         Returns: number
       }
+      organization_video_space: {
+        Args: { p_organization_id: string }
+        Returns: Json
+      }
       perk_prize_release_bucket_allows: {
         Args: { p_now?: string; p_prize_id: string }
         Returns: boolean
@@ -9878,6 +9897,10 @@ export type Database = {
         }
         Returns: Json
       }
+      service_attach_video_upload: {
+        Args: { p_provider_upload_id: string; p_video_id: string }
+        Returns: undefined
+      }
       service_claim_ai_page: {
         Args: { p_id: string; p_worker: string }
         Returns: {
@@ -9935,11 +9958,28 @@ export type Database = {
         Returns: Json
       }
       service_close_legacy_media_buckets: { Args: never; Returns: Json }
+      service_fail_video_upload: {
+        Args: { p_reason: string; p_video_id: string }
+        Returns: undefined
+      }
       service_finish_media_deletion: {
         Args: { p_version_id: string }
         Returns: undefined
       }
+      service_finish_video_upload: {
+        Args: {
+          p_duration_seconds: number
+          p_provider_asset_id: string
+          p_provider_playback_id: string
+          p_provider_upload_id: string
+        }
+        Returns: Json
+      }
       service_media_inventory: { Args: never; Returns: Json }
+      service_record_video_delivery: {
+        Args: { p_minutes: number; p_month: string }
+        Returns: undefined
+      }
       service_recover_ai_authoring_jobs: {
         Args: { p_limit?: number }
         Returns: Json
@@ -9954,6 +9994,18 @@ export type Database = {
           p_size: number
           p_source_version_id?: string
           p_storage_path: string
+          p_title: string
+        }
+        Returns: Json
+      }
+      service_reserve_video_upload: {
+        Args: {
+          p_actor_id: string
+          p_alt_text?: string
+          p_bytes: number
+          p_organization_id: string
+          p_rights_evidence: string
+          p_seconds: number
           p_title: string
         }
         Returns: Json

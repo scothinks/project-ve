@@ -93,6 +93,7 @@ const TEMPORARY_NUMERIC_ENTITLEMENT_FIELDS = [
   ["ai_hard_limit", "AI hard limit"],
   ["ai_user_rate_limit_per_day", "AI user rate/day"],
   ["ai_organization_concurrency_limit", "AI concurrency limit"],
+  ["video_included_minutes", "Included video minutes"],
 ] as const;
 
 function firstSearchValue(value: string | string[] | undefined) {

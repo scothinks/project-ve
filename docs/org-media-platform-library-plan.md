@@ -439,3 +439,25 @@ until then. This is step 1 of
 [#77](https://github.com/scothinks/project-ve/issues/77). Migration
 `20261223120000_learner_course_covers.sql` must be applied before the app that
 calls it is deployed. It has been applied locally only.
+
+### Hosted video hours, 2026-12-23
+
+Step 2 of [#77](https://github.com/scothinks/project-ve/issues/77), migration
+`20261223180000_hosted_video_hours.sql`. Applied locally only; no upload path uses
+it yet.
+
+- `video_included_minutes` is a plan entitlement: Starter 0, Team 300,
+  Professional 1,500, Enterprise 6,000. Overrides and grants work as usual.
+- Bought hours are separate, have an end date and are added by a platform admin.
+  They unlock video blocks on any plan. After they lapse nothing new can be
+  added, but existing lessons still save.
+- Uploads reserve their stated length. The real length is checked when the video
+  finishes, and a video that doesn't fit is refused. Failed, abandoned and
+  deleted videos return their time. Reuse costs nothing.
+- Included hours are used first. When the platform budget is reached, included
+  hours pause and bought hours still work. Spending is an estimate from stored
+  minutes and reported viewing, not the provider's invoice.
+- **Release step:** the budget starts unset, which pauses included uploads. A
+  platform admin must set it with `admin_update_video_settings`.
+- Not built yet: pausing and deleting videos after a payment lapse (step 7), and
+  the viewing-total job, alerts and screens (step 8).

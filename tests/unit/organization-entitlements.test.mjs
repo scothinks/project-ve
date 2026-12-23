@@ -34,6 +34,7 @@ test("organization entitlement parser maps database keys into the typed contract
     allowed_ai_roles: ["organisation_admin"],
     daily_quiz_xp_limit: 75,
     admin_manual_grant_daily_limit: 600,
+    video_included_minutes: 300,
   });
 
   assert.equal(entitlements.maxCourses, 3);
@@ -51,6 +52,7 @@ test("organization entitlement parser maps database keys into the typed contract
   assert.deepEqual(entitlements.allowedAiRoles, ["organisation_admin"]);
   assert.equal(entitlements.dailyQuizXpLimit, 75);
   assert.equal(entitlements.adminManualGrantDailyLimit, 600);
+  assert.equal(entitlements.videoIncludedMinutes, 300);
 });
 
 test("organization entitlement parser falls back to Starter values for invalid shapes", () => {
@@ -62,6 +64,7 @@ test("organization entitlement parser falls back to Starter values for invalid s
     assessment_capability: "unsupported",
     reporting_level: "unsupported",
     daily_quiz_xp_limit: -1,
+    video_included_minutes: "unlimited",
     admin_manual_grant_daily_limit: "many",
   });
 
@@ -72,6 +75,7 @@ test("organization entitlement parser falls back to Starter values for invalid s
   assert.equal(entitlements.assessmentCapability, STARTER_ORGANIZATION_ENTITLEMENTS.assessmentCapability);
   assert.equal(entitlements.reportingLevel, STARTER_ORGANIZATION_ENTITLEMENTS.reportingLevel);
   assert.equal(entitlements.dailyQuizXpLimit, null);
+  assert.equal(entitlements.videoIncludedMinutes, 0);
   assert.equal(entitlements.adminManualGrantDailyLimit, null);
 });
 

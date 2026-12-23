@@ -78,6 +78,7 @@ const INTEGER_OVERRIDE_KEYS: OrganizationEntitlementKey[] = [
   "ai_hard_limit",
   "ai_user_rate_limit_per_day",
   "ai_organization_concurrency_limit",
+  "video_included_minutes",
 ];
 
 const ORGANIZATION_MANAGER_ROLES = ["organisation_owner", "organisation_admin"];

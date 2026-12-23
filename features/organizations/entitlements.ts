@@ -25,6 +25,7 @@ export const ORGANIZATION_ENTITLEMENT_KEYS = [
   "allowed_ai_roles",
   "daily_quiz_xp_limit",
   "admin_manual_grant_daily_limit",
+  "video_included_minutes",
 ] as const;
 
 export type OrganizationEntitlementKey = typeof ORGANIZATION_ENTITLEMENT_KEYS[number];
@@ -68,6 +69,8 @@ export type OrganizationEntitlements = {
   allowedAiRoles: string[];
   dailyQuizXpLimit: number | null;
   adminManualGrantDailyLimit: number | null;
+  /** Hosted video that comes with the plan. Bought hours are added separately. */
+  videoIncludedMinutes: number;
 };
 
 export const STARTER_ORGANIZATION_ENTITLEMENTS: OrganizationEntitlements = {
@@ -97,6 +100,7 @@ export const STARTER_ORGANIZATION_ENTITLEMENTS: OrganizationEntitlements = {
   allowedAiRoles: [],
   dailyQuizXpLimit: null,
   adminManualGrantDailyLimit: null,
+  videoIncludedMinutes: 0,
 };
 
 type EntitlementJson = Record<string, unknown>;
@@ -188,6 +192,7 @@ export function parseOrganizationEntitlements(
       source.admin_manual_grant_daily_limit,
       fallback.adminManualGrantDailyLimit,
     ),
+    videoIncludedMinutes: toFiniteLimit(source.video_included_minutes, fallback.videoIncludedMinutes),
   };
 }
 

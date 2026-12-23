@@ -65,3 +65,34 @@ test("concurrent registry uploads enforce one shared organisation quota", async 
     value(await service.from('organizations').delete().eq('id',org));await service.auth.admin.deleteUser(user.id);
   }
 });
+
+test("simultaneous video uploads cannot share the same remaining space", async () => {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  assert.ok(["localhost", "127.0.0.1"].includes(new URL(url).hostname), "video fixtures are local only");
+  const service = createClient(url, process.env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } });
+  const admin = createClient(url, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, { auth: { persistSession: false } });
+  const suffix = randomUUID(), org = randomUUID(), password = randomUUID() + randomUUID();
+  const email = `video-race-${suffix}@example.test`;
+  const user = value(await service.auth.admin.createUser({ email, password, email_confirm: true })).user;
+  const versions = [];
+  let budget;
+  const reserve = () => service.rpc("service_reserve_video_upload", { p_organization_id: org, p_actor_id: user.id, p_title: "Race video", p_seconds: 2000, p_bytes: 1000, p_rights_evidence: "Test-owned fixture." });
+  try {
+    value(await service.from("profiles").update({ role: "admin" }).eq("id", user.id));
+    value(await service.from("organizations").insert({ id: org, slug: `video-race-${suffix}`, name: "Video race fixture", status: "published", created_by: user.id }));
+    value(await admin.auth.signInWithPassword({ email, password }));
+    budget = value(await admin.rpc("admin_video_settings")).monthly_budget_cents;
+    value(await admin.rpc("admin_update_video_settings", { p_settings: { monthly_budget_cents: 1000000 } }));
+    value(await admin.rpc("admin_add_video_hours", { p_organization_id: org, p_minutes: 60, p_paid_through: new Date(Date.now() + 86_400_000).toISOString(), p_reference: "race" }));
+    const results = await Promise.all([reserve(), reserve(), reserve()]);
+    for (const result of results) if (!result.error) versions.push(result.data.versionId);
+    assert.equal(versions.length, 1);
+    for (const { error } of results.filter((result) => result.error)) { assert.equal(error.code, "23514"); assert.equal(error.details, "no_video_space"); }
+    assert.equal(value(await admin.rpc("organization_video_space", { p_organization_id: org })).leftSeconds, 1600);
+  } finally {
+    if (budget !== undefined) value(await admin.rpc("admin_update_video_settings", { p_settings: { monthly_budget_cents: budget } }));
+    for (const id of versions) { value(await admin.rpc("admin_manage_media", { p_version_id: id, p_action: "delete", p_organization_id: org })); value(await service.rpc("service_finish_media_deletion", { p_version_id: id })); }
+    value(await service.from("organizations").delete().eq("id", org));
+    await service.auth.admin.deleteUser(user.id);
+  }
+});
