@@ -32,3 +32,11 @@ test("library reads are explicit paginated requests and uploads never overwrite 
     assert.doesNotMatch(read(path), /getPublicUrl/);
   }
 });
+test("learner course covers use the approved-cover projection in one batched read", () => {
+  const source = read("lib/supabase-learning.ts");
+  const start = source.indexOf("async function loadMappedPublishedCourses(");
+  const loader = source.slice(start, source.indexOf("\n}\n", start));
+  assert.ok(start > 0);
+  assert.equal(loader.match(/\.rpc\("learner_course_covers", \{ p_course_ids: courseIds \}\)/g)?.length, 1);
+  assert.doesNotMatch(loader, /learning_media_assets|createSupabaseAdminClient/);
+});

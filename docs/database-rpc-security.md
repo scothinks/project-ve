@@ -141,9 +141,18 @@ uploads/reuse. Every source/destination scope is checked in the database.
 
 `media_delivery` allows anonymous execution only so already-public Catalog content
 can deliver its media. It returns storage identity only after verifying a
-permitted editor preview or a saved use in accessible published content; revoked
-versions return no delivery record. Storage signing follows that decision on the
+permitted editor preview, a saved use in accessible published content, or the
+approved cover of a published course the caller can read; revoked versions return
+no delivery record. Storage signing follows that decision on the
 server, and responses bypass shared caches.
+
+`learner_course_covers` (2026-12-23) is an anonymous-read projection for learner
+course pages. `learning_media_assets` stays readable by editors only; the
+projection returns just the URL, alt text, caption and image position of the
+approved cover, for published courses the caller can read. A draft, replaced or
+rejected cover returns no row, so the page falls back to the course thumbnail.
+`media_delivery` and the projection share `private.media_published_course_cover`,
+so a cover is never listed without being deliverable, or the reverse.
 
 `service_register_media`, `service_finish_media_deletion`,
 `service_media_inventory` and `service_close_legacy_media_buckets` are service-only.

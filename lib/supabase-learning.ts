@@ -297,7 +297,7 @@ function mapCatalog({
   quizzes: QuizRow[];
   questions: QuestionRow[];
   options: OptionRow[];
-  courseCoverByCourseId: Map<string, CourseCoverAssetRow>;
+  courseCoverByCourseId: Map<string, CourseCover>;
 }): Course[] {
   const blocksByPageId = new Map<string, BlockRow[]>();
   const pagesByLessonId = new Map<string, PageRow[]>();

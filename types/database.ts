@@ -9498,6 +9498,16 @@ export type Database = {
         Returns: undefined
       }
       is_blocked_email_domain: { Args: { email: string }; Returns: boolean }
+      learner_course_covers: {
+        Args: { p_course_ids: string[] }
+        Returns: {
+          alt_text: string
+          caption: string
+          course_id: string
+          presentation: Json
+          url: string
+        }[]
+      }
       lesson_is_complete_for_user: {
         Args: { p_lesson_id: string; p_user_id: string }
         Returns: boolean
