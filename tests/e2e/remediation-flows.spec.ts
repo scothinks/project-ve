@@ -1550,6 +1550,13 @@ test.describe.serial("remediation browser flows", () => {
 
     await page.context().clearCookies();
     await signIn(page, learnerEmail);
+
+    // The approved cover, not the thumbnail fallback, must reach learners and decode.
+    await page.goto(`/courses/${authoredCourseId}`);
+    const learnerCover = page.getByRole("img", { name: uploadedCoverAlt });
+    await expect(learnerCover).toBeVisible();
+    await expect.poll(() => learnerCover.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0)).toBe(true);
+
     const learnerUploadResponse = await page.request.post("/api/admin/learning/media/upload", {
       multipart: {
         altText: "Learner upload",

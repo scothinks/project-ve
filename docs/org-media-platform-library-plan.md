@@ -428,3 +428,14 @@ or CDN privacy. The staging designation, deployed app identity, hosted migration
 ledger and a forward-migration rehearsal against a pre-change copy of the target
 remain required evidence. Do not infer those results from local tests or reset
 local data to manufacture a clean migration history.
+
+### Learner course covers, 2026-12-23
+
+Course covers live in `learning_media_assets`, which learners cannot read, so
+learner course pages always fell back to the thumbnail. They now read approved
+covers through `learner_course_covers`, and `media_delivery` serves the same file
+under the same rule. A replaced cover needs approval again; the thumbnail shows
+until then. This is step 1 of
+[#77](https://github.com/scothinks/project-ve/issues/77). Migration
+`20261223120000_learner_course_covers.sql` must be applied before the app that
+calls it is deployed. It has been applied locally only.
