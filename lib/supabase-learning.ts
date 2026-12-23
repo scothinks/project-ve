@@ -39,15 +39,18 @@ type CourseRow = {
 const courseSelect =
   "id, slug, title, description, intended_audience, learning_outcomes, category, level, thumbnail, sort_order, estimated_minutes";
 
-type CourseCoverAssetRow = {
-  id: string;
-  course_id: string | null;
-  lesson_id: string | null;
-  placement: string;
+type CourseCover = {
   url: string | null;
   alt_text: string | null;
   caption: string | null;
   metadata: Record<string, unknown> | null;
+};
+
+type CourseCoverAssetRow = CourseCover & {
+  id: string;
+  course_id: string | null;
+  lesson_id: string | null;
+  placement: string;
   sort_order: number;
 };
 
@@ -189,7 +192,7 @@ function toOptionalImageAsset(
 }
 
 function toOptionalMediaAssetImage(
-  asset: CourseCoverAssetRow | null | undefined,
+  asset: CourseCover | null | undefined,
 ): ImageAsset | undefined {
   const src = asset?.url?.trim() ?? "";
   if (!src) return undefined;
@@ -511,23 +514,18 @@ async function loadMappedPublishedCourses(
   if (courses.length === 0) return [];
 
   const courseIds = courses.map((course) => course.id);
-  const courseCoverAssetsResult = await supabase
-    .from("learning_media_assets")
-    .select("id, course_id, lesson_id, placement, url, alt_text, caption, metadata, sort_order")
-    .in("course_id", courseIds)
-    .is("lesson_id", null)
-    .order("sort_order", { ascending: true });
+  // Learners cannot read media library rows. This batched projection returns
+  // only approved covers, for courses the caller may open.
+  const courseCoversResult = await supabase.rpc("learner_course_covers", { p_course_ids: courseIds });
 
-  if (courseCoverAssetsResult.error) throw courseCoverAssetsResult.error;
+  if (courseCoversResult.error) throw courseCoversResult.error;
 
-  const courseCoverByCourseId = new Map<string, CourseCoverAssetRow>();
-  for (const asset of (courseCoverAssetsResult.data ?? []) as CourseCoverAssetRow[]) {
-    const metadataTargetKind = getString(asset.metadata ?? {}, "targetKind");
-    const isCourseCover = asset.placement === "course_cover" || metadataTargetKind === "course_cover";
-    if (asset.course_id && asset.url && isCourseCover && !courseCoverByCourseId.has(asset.course_id)) {
-      courseCoverByCourseId.set(asset.course_id, asset);
-    }
-  }
+  const courseCoverByCourseId = new Map<string, CourseCover>(
+    (courseCoversResult.data ?? []).map((cover) => [
+      cover.course_id,
+      { ...cover, metadata: cover.presentation as Record<string, unknown> | null },
+    ]),
+  );
 
   const { data: lessons, error: lessonsError } = await supabase
     .from("learner_lessons")
