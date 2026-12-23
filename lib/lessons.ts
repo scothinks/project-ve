@@ -99,6 +99,8 @@ export type VideoBlock = {
   id: string;
   type: "video";
   src: string;
+  /** Uploaded to Project VE, so it plays through a short-lived private link. */
+  hosted?: boolean;
   poster?: string;
   title?: string;
   caption?: string;

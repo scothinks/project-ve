@@ -36,8 +36,9 @@ test("the report-only CSP allows Turnstile, Supabase, Realtime and same-origin m
 test("a missing or malformed Supabase URL adds no wildcard source", () => {
   for (const value of [undefined, "", "not a url"]) {
     const csp = buildContentSecurityPolicy(value);
-    assert.match(csp, /connect-src 'self';/);
-    assert.doesNotMatch(csp, /\*/);
+    assert.match(csp, /connect-src 'self' https:\/\/\*\.mux\.com https:\/\/storage\.googleapis\.com;/);
+    // The video provider's own subdomains are the only wildcard.
+    assert.doesNotMatch(csp.replaceAll("https://*.mux.com", ""), /\*/);
   }
 });
 

@@ -137,6 +137,11 @@ build for the Playwright server, and enables a local-only verification bypass
 fenced to `PROJECT_VE_LOCAL_E2E=1`, non-Vercel execution, and the local Supabase
 URL.
 
+`hosted-video.spec.ts` runs against a local stand-in for Mux
+(`tests/support/video-provider.ts`). The runner makes throwaway keys for each run and
+points the app at the stand-in only under `PROJECT_VE_LOCAL_E2E=1`, so no real Mux
+account is used.
+
 Current local remediation gate shape:
 
 ```text

@@ -245,6 +245,7 @@ function mapContentBlock(block: BlockRow): LessonContentBlock {
       id: block.id,
       type: "video",
       src: getString(payload, "src"),
+      hosted: payload.hosted === true || undefined,
       poster: getString(payload, "poster") || undefined,
       title: getString(payload, "title") || getString(payload, "heading") || undefined,
       caption: getString(payload, "caption") || undefined,

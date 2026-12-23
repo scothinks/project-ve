@@ -8308,6 +8308,14 @@ export type Database = {
         }
         Returns: Json
       }
+      admin_save_video_captions: {
+        Args: {
+          p_organization_id?: string
+          p_version_id: string
+          p_vtt: string
+        }
+        Returns: undefined
+      }
       admin_save_workspace_xp_settings: {
         Args: {
           p_admin_manual_grant_daily_limit: number
@@ -8527,6 +8535,14 @@ export type Database = {
           p_support_email: string
           p_support_phone: string
           p_verification_status: Database["public"]["Enums"]["organization_verification_status"]
+        }
+        Returns: Json
+      }
+      admin_update_organization_video_rules: {
+        Args: {
+          p_authors_can_change: boolean
+          p_organization_id: string
+          p_require_watching: boolean
         }
         Returns: Json
       }
@@ -9088,6 +9104,10 @@ export type Database = {
         Returns: Json
       }
       admin_video_settings: { Args: never; Returns: Json }
+      admin_video_statuses: {
+        Args: { p_organization_id?: string; p_version_ids: string[] }
+        Returns: Json
+      }
       aggregate_ad_events_daily: {
         Args: { p_end_date?: string; p_start_date?: string }
         Returns: Json
@@ -9416,6 +9436,15 @@ export type Database = {
           value: string
         }[]
       }
+      finish_video_without_watching: {
+        Args: {
+          p_lesson_id: string
+          p_method: string
+          p_page_id: string
+          p_version_id: string
+        }
+        Returns: Json
+      }
       generate_continue_learning_reminders: { Args: never; Returns: number }
       generate_lms_programme_notifications: {
         Args: { p_now?: string }
@@ -9527,6 +9556,10 @@ export type Database = {
         Args: { p_lesson_id: string; p_user_id: string }
         Returns: boolean
       }
+      lesson_page_videos: {
+        Args: { p_lesson_id: string; p_page_id: string }
+        Returns: Json
+      }
       mark_all_notifications_read: { Args: never; Returns: number }
       mark_notification_read: {
         Args: { p_notification_id: string }
@@ -9592,6 +9625,10 @@ export type Database = {
         Args: { p_organization_id?: string; p_version_id: string }
         Returns: Json
       }
+      media_video_captions: {
+        Args: { p_organization_id?: string; p_version_id: string }
+        Returns: string
+      }
       media_workspace_permissions: {
         Args: { p_organization_id?: string }
         Returns: Json
@@ -9630,6 +9667,10 @@ export type Database = {
       organization_learning_storage_bytes: {
         Args: { p_organization_id: string }
         Returns: number
+      }
+      organization_video_rules: {
+        Args: { p_organization_id: string }
+        Returns: Json
       }
       organization_video_space: {
         Args: { p_organization_id: string }
@@ -9738,6 +9779,16 @@ export type Database = {
           p_device_hash: string
           p_email_domain: string
           p_ip_hash: string
+        }
+        Returns: Json
+      }
+      record_video_watching: {
+        Args: {
+          p_from: number
+          p_lesson_id: string
+          p_page_id: string
+          p_to: number
+          p_version_id: string
         }
         Returns: Json
       }
@@ -9958,6 +10009,10 @@ export type Database = {
         Returns: Json
       }
       service_close_legacy_media_buckets: { Args: never; Returns: Json }
+      service_draft_video_captions: {
+        Args: { p_video_id: string; p_vtt: string }
+        Returns: undefined
+      }
       service_fail_video_upload: {
         Args: { p_reason: string; p_video_id: string }
         Returns: undefined
@@ -9973,6 +10028,10 @@ export type Database = {
           p_provider_playback_id: string
           p_provider_upload_id: string
         }
+        Returns: Json
+      }
+      service_hosted_video: {
+        Args: { p_provider_asset_id?: string; p_version_id?: string }
         Returns: Json
       }
       service_media_inventory: { Args: never; Returns: Json }

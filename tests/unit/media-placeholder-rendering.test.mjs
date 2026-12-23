@@ -11,6 +11,7 @@ const stub=source=>({shortCircuit:true,url:'data:text/javascript,'+encodeURIComp
 const hooks=registerHooks({
  resolve(specifier,context,next){
   if(specifier==='@/components/media/MediaPlayback')return stub('export const MediaAudio=()=>null; export const MediaVideo=()=>null;');
+  if(specifier==='@/components/lesson/LessonVideo')return stub('export const LessonVideo=()=>null;');
   if(specifier==='@/components/media/MediaImage')return stub('export default ()=>null;');
   if(specifier.startsWith('@/'))return {shortCircuit:true,url:pathToFileURL(path.resolve(specifier.slice(2)+'.ts')).href};
   return next(specifier,context);

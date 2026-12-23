@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+import { HOSTED_VIDEO_BUCKET } from "@/features/media/domain/media-reference";
+import { removeHostedVideo } from "@/features/media/server/video-lifecycle";
 import { requireMediaEditor } from "@/features/media/server/context";
 import { createSupabaseAdminClient } from "@/lib/supabase-admin";
 export async function POST(request: Request) {
@@ -12,8 +14,10 @@ export async function POST(request: Request) {
     if (body.action === "delete") {
       const result = data as { bucket: string; storagePath: string };
       const admin = createSupabaseAdminClient();
-      const { error: removeError } = await admin.storage.from(result.bucket).remove([result.storagePath]);
-      if (removeError) throw new Error("Media is unavailable; storage cleanup failed. Retry deletion.");
+      let removed = true;
+      if (result.bucket === HOSTED_VIDEO_BUCKET) await removeHostedVideo(body.versionId);
+      else removed = !(await admin.storage.from(result.bucket).remove([result.storagePath])).error;
+      if (!removed) throw new Error("Media is unavailable; storage cleanup failed. Retry deletion.");
       const { error: cleanupError } = await admin.rpc("service_finish_media_deletion", { p_version_id: body.versionId });
       if (cleanupError) throw new Error(cleanupError.message);
     }

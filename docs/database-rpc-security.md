@@ -162,6 +162,17 @@ so simultaneous uploads cannot share the same space. `organization_video_space`
 requires edit access and returns no platform cost or budget. Adding or
 cancelling hours and changing settings require a platform admin and are audited.
 
+Hosted video in lessons (2026-12-23) adds no table access. `service_hosted_video`
+returns provider ids to the server only, after `media_delivery` or an editor check.
+`media_video_captions` and `lesson_page_videos` are readable signed out, like the
+lessons they belong to, and return nothing unless the caller can read the video or
+lesson. `record_video_watching` and `finish_video_without_watching` write only the
+caller's own progress on a published lesson they can read; elapsed time limits what
+one report can add. `complete_lesson_page` keeps its signature and now refuses
+(23514, `video_not_watched`) while a required video is unfinished. Captions can be
+changed only from the workspace that owns the video. Watching defaults require
+media management access and are audited.
+
 `service_register_media`, `service_finish_media_deletion`,
 `service_media_inventory` and `service_close_legacy_media_buckets` are service-only.
 The last is an explicit, inventory-gated release action, not an app rendering

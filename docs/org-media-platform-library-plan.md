@@ -324,7 +324,8 @@ Both picker implementations use the paginated workspace library. The main drawer
 remains in place. The new-course flow supports org-owned image uploads; direct
 uploads continue to support the existing PNG/JPEG/WebP formats. Existing audio
 and video references use the same delivery and permission boundaries; this work
-does not add new audio/video generation or upload capabilities.
+does not add new audio/video generation or upload capabilities. (Video upload was
+added later: see "Hosted video in lessons".)
 
 `/admin/media` provides owner/admin controls for descriptive metadata, permission
 audiences, new image versions, withdrawal, per-version or all-existing-version
@@ -443,8 +444,7 @@ calls it is deployed. It has been applied locally only.
 ### Hosted video hours, 2026-12-23
 
 Step 2 of [#77](https://github.com/scothinks/project-ve/issues/77), migration
-`20261223180000_hosted_video_hours.sql`. Applied locally only; no upload path uses
-it yet.
+`20261223180000_hosted_video_hours.sql`. Applied locally only.
 
 - `video_included_minutes` is a plan entitlement: Starter 0, Team 300,
   Professional 1,500, Enterprise 6,000. Overrides and grants work as usual.
@@ -461,3 +461,60 @@ it yet.
   platform admin must set it with `admin_update_video_settings`.
 - Not built yet: pausing and deleting videos after a payment lapse (step 7), and
   the viewing-total job, alerts and screens (step 8).
+
+### Hosted video in lessons, 2026-12-23
+
+Steps 3 to 5 of [#77](https://github.com/scothinks/project-ve/issues/77), migration
+`20261223200000_hosted_video_lessons.sql`. Tested locally against a stand-in for
+Mux; no hosted environment or real Mux account has been used yet.
+
+**Where things live.** `features/media/server/video-provider.ts` is the only module
+that talks to Mux. `video-lifecycle.ts` moves a video from uploaded to ready,
+`video-upload.ts` starts uploads and `video-playback.ts` checks access. Uploads in
+the browser are held by `VideoUploadsProvider` in the admin layout, so closing a
+panel doesn't stop one.
+
+**Uploading.** The browser checks type, size and length; the server reserves the
+time, then asks Mux for a direct upload address. The file goes straight to Mux in
+pieces. `/api/webhooks/mux` accepts only fresh, correctly signed events, and every
+step can repeat. The editor's status check also asks Mux about unfinished videos,
+so a lost event, or a local setup with no public address, still works. Videos in
+another environment that shares the Mux account are ignored.
+
+**Playing.** A lesson stores `/api/media/<version>` with `hosted: true`. The file
+route has nothing for these versions. `/playback` gives a signed link after
+`media_delivery` allows the caller; it lasts for the video plus 30 minutes, and the
+player asks for a new one if it runs out. `/poster` and `/captions` follow the same
+decision. Nothing streams until someone presses play.
+
+**Captions.** Automatic captions are copied into our record as a draft and Mux's
+copy is removed, so a correction reaches every lesson that reuses the video. The
+transcript comes from the captions. Unchecked or missing captions show a warning
+and never block publishing. Checked captions are never overwritten by an event.
+
+**Publishing.** Drafts save while a video is processing or after it fails.
+Publishing waits for processing videos and stops on failed ones. An empty
+AI-suggested spot blocks nothing; adding a video there fills the same block and
+keeps its brief.
+
+**Required watching.** The organisation sets a default and whether authors may
+change it (Media library, Video). `complete_lesson_page` refuses a page with an
+unwatched required video. Watching is added up in the database, limited by elapsed
+time, and 90% finishes it. Reading the transcript counts unless the author turns
+that off. A revoked or unready video is never required, and a learner whose player
+fails can carry on; that is recorded as `problem`. Finished pages stay finished.
+
+**Fixed on the way.** The video block saved its caption as a transcript, which
+learners never saw. It is now read as the caption and saved correctly at the next
+save. Cover pictures for videos are no longer dropped.
+
+**Release steps:**
+1. Apply both video migrations before deploying the app.
+2. Set the five `MUX_*` values in `.env.example` for each environment. Without them
+   uploads and playback stay off and the rest of the app works.
+3. Create the Mux webhook for `/api/webhooks/mux`. Preview deployments sit behind
+   Vercel sign-in, so theirs needs a protection bypass.
+4. Set the budget (above).
+
+Not built yet: covers (step 6), asking for hours and lapses (step 7), and the
+viewing job, alerts and spending screens (step 8).

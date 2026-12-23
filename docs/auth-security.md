@@ -136,8 +136,9 @@ Link templates keep Supabase's `{{ .ConfirmationURL }}`, so the existing
   `Content-Security-Policy: frame-ancestors 'none'`;
 - report-only: a full `Content-Security-Policy-Report-Only` allowing this origin,
   Cloudflare Turnstile, the Supabase API and Realtime origins, and Unsplash
-  images. Private media is proxied through `/api/media`, so it needs no extra
-  source.
+  images. Uploaded video also needs `https://*.mux.com` (streams and uploads) and
+  `https://storage.googleapis.com` (uploads). Other private media is served
+  through `/api/media`, so it needs no extra source.
 
 CSP rollout plan:
 1. Run report-only in production and check the browser console on the entry,

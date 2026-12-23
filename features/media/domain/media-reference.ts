@@ -7,6 +7,8 @@ export function mediaUrl(versionId: string) {
   if (!mediaVersionId(value)) throw new Error("Invalid media version.");
   return value;
 }
+/** Marks versions whose file is held by the video provider, not our storage. */
+export const HOSTED_VIDEO_BUCKET = "hosted-video";
 export type LibraryAsset = {
   id: string;
   asset_id: string;
@@ -20,6 +22,9 @@ export type LibraryAsset = {
   revoked_at: string | null;
   rights_profile: string;
   permitted_organizations?: string[];
+  hosted?: boolean;
+  video_status?: "waiting" | "ready" | "failed" | null;
+  seconds?: number | null;
   usage_count?: number;
   impact?: { organization: string; courses: number; placements: number }[];
 };

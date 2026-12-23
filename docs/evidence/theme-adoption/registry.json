@@ -67057,12 +67057,12 @@
       "modePair": "--ui-action"
     },
     {
-      "id": "features/learning/application/lesson-delivery-page.tsx:colour:b6e35531463f0def44f1:0",
+      "id": "features/learning/application/lesson-delivery-page.tsx:colour:359d39b121e000467fc9:0",
       "file": "features/learning/application/lesson-delivery-page.tsx",
-      "line": 167,
+      "line": 181,
       "kind": "colour",
       "value": "transparent",
-      "context": "LessonDeliveryPage/className/div/div/section/main | \"mt-2 h-2 overflow-hidden rounded-full bg-[color:color-mix(in_srgb,var(--ui-action)_10%,transparent)]\"",
+      "context": "LessonDeliveryPage/className/div/div/section/LessonVideoProgress/main | \"mt-2 h-2 overflow-hidden rounded-full bg-[color:color-mix(in_srgb,var(--ui-action)_10%,transparent)]\"",
       "owner": "B4",
       "disposition": "reviewed-expression",
       "reason": "Transparent fill/endpoint preserves the containing semantic surface or media.",
@@ -85127,6 +85127,116 @@
       "owner": "Entry #91",
       "disposition": "semantic-entry-presentation",
       "reason": "Approved entry composition; uses terminal semantic roles, transparent overlays or currentColor."
+    },
+    {
+      "id": "components/media/HostedVideo.tsx:colour:d4a06c20d75345748150:0",
+      "file": "components/media/HostedVideo.tsx",
+      "line": 102,
+      "kind": "colour",
+      "value": "black",
+      "context": "HostedVideo/className/div | \"relative aspect-video w-full overflow-hidden rounded-[18px] bg-black text-white\"",
+      "owner": "B5",
+      "disposition": "reviewed-expression",
+      "reason": "Media/overlay foreground or scrim; retains fixed contrast independently of OS mode."
+    },
+    {
+      "id": "components/media/HostedVideo.tsx:colour:8c83082f11d86e80e59b:0",
+      "file": "components/media/HostedVideo.tsx",
+      "line": 102,
+      "kind": "colour",
+      "value": "white",
+      "context": "HostedVideo/className/div | \"relative aspect-video w-full overflow-hidden rounded-[18px] bg-black text-white\"",
+      "owner": "B5",
+      "disposition": "reviewed-expression",
+      "reason": "Media/overlay foreground or scrim; retains fixed contrast independently of OS mode."
+    },
+    {
+      "id": "components/media/HostedVideo.tsx:colour:72c05d4a339c577f4a40:0",
+      "file": "components/media/HostedVideo.tsx",
+      "line": 129,
+      "kind": "colour",
+      "value": "black",
+      "context": "HostedVideo/className/span/button/div/div | `grid size-16 place-items-center rounded-full bg-black/70 ${",
+      "owner": "B5",
+      "disposition": "reviewed-expression",
+      "reason": "Media/overlay foreground or scrim; retains fixed contrast independently of OS mode."
+    },
+    {
+      "id": "components/media/HostedVideo.tsx:colour:88ecfe218f3561871554:0",
+      "file": "components/media/HostedVideo.tsx",
+      "line": 130,
+      "kind": "colour",
+      "value": "currentColor",
+      "context": "HostedVideo/fill/svg/span/button/div/div | \"currentColor\"",
+      "owner": "B5",
+      "disposition": "reviewed-expression",
+      "reason": "Media/overlay foreground or scrim; retains fixed contrast independently of OS mode."
+    },
+    {
+      "id": "components/media/HostedVideo.tsx:colour:1001b0ac981b0f356d2c:0",
+      "file": "components/media/HostedVideo.tsx",
+      "line": 134,
+      "kind": "colour",
+      "value": "black",
+      "context": "HostedVideo/className/div/div/div | \"absolute inset-0 grid place-items-center bg-black/80 p-5 text-center\"",
+      "owner": "B5",
+      "disposition": "reviewed-expression",
+      "reason": "Media/overlay foreground or scrim; retains fixed contrast independently of OS mode."
+    },
+    {
+      "id": "components/media/HostedVideo.tsx:colour:7eb1fac8bbf190f5c672:0",
+      "file": "components/media/HostedVideo.tsx",
+      "line": 138,
+      "kind": "colour",
+      "value": "white",
+      "context": "HostedVideo/className/button/div/div/div/div | \"mt-3 rounded-full bg-white px-4 py-2 text-sm font-bold text-black\"",
+      "owner": "B5",
+      "disposition": "reviewed-expression",
+      "reason": "Media/overlay foreground or scrim; retains fixed contrast independently of OS mode."
+    },
+    {
+      "id": "components/media/HostedVideo.tsx:colour:96cc1a723bc144c81709:0",
+      "file": "components/media/HostedVideo.tsx",
+      "line": 138,
+      "kind": "colour",
+      "value": "black",
+      "context": "HostedVideo/className/button/div/div/div/div | \"mt-3 rounded-full bg-white px-4 py-2 text-sm font-bold text-black\"",
+      "owner": "B5",
+      "disposition": "reviewed-expression",
+      "reason": "Media/overlay foreground or scrim; retains fixed contrast independently of OS mode."
+    },
+    {
+      "id": "components/media/VideoThumbnail.tsx:colour:3e744ee4b86a5e47fd8e:0",
+      "file": "components/media/VideoThumbnail.tsx",
+      "line": 10,
+      "kind": "colour",
+      "value": "black",
+      "context": "VideoThumbnail/className/span | \"absolute inset-0 block bg-black\"",
+      "owner": "B5",
+      "disposition": "reviewed-expression",
+      "reason": "Media/overlay foreground or scrim; retains fixed contrast independently of OS mode."
+    },
+    {
+      "id": "components/media/VideoThumbnail.tsx:colour:9d5d2a3e83723a02d0c7:0",
+      "file": "components/media/VideoThumbnail.tsx",
+      "line": 14,
+      "kind": "colour",
+      "value": "black",
+      "context": "VideoThumbnail/className/span/span | \"absolute bottom-2 right-2 rounded bg-black/75 px-1.5 py-0.5 text-[11px] font-bold text-white\"",
+      "owner": "B5",
+      "disposition": "reviewed-expression",
+      "reason": "Media/overlay foreground or scrim; retains fixed contrast independently of OS mode."
+    },
+    {
+      "id": "components/media/VideoThumbnail.tsx:colour:16d952e917c04b5e6f12:0",
+      "file": "components/media/VideoThumbnail.tsx",
+      "line": 14,
+      "kind": "colour",
+      "value": "white",
+      "context": "VideoThumbnail/className/span/span | \"absolute bottom-2 right-2 rounded bg-black/75 px-1.5 py-0.5 text-[11px] font-bold text-white\"",
+      "owner": "B5",
+      "disposition": "reviewed-expression",
+      "reason": "Media/overlay foreground or scrim; retains fixed contrast independently of OS mode."
     }
   ]
 }

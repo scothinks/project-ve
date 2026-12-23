@@ -327,6 +327,11 @@ export function insertBlockAtPosition(
   ];
 }
 
+/** Older saves kept a video's caption under "transcript"; it was never shown. */
+export function videoCaption(payload: Record<string, unknown>) {
+  return getPayloadString(payload, "caption") || getPayloadString(payload, "body") || getPayloadString(payload, "transcript");
+}
+
 export function mapPreviewBlock(block: DraftBlock): LessonContentBlock {
   const payload = block.payload ?? {};
   if (isEmptyMediaPlaceholder(block)) {
@@ -369,8 +374,10 @@ export function mapPreviewBlock(block: DraftBlock): LessonContentBlock {
       id: block.id,
       type: "video",
       src: getPayloadString(payload, "src") || "placeholder",
+      hosted: payload.hosted === true || undefined,
+      poster: getPayloadString(payload, "poster") || undefined,
       title: title || "Video",
-      caption: getPayloadString(payload, "caption") || undefined,
+      caption: videoCaption(payload) || undefined,
     };
   }
 

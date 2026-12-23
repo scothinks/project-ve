@@ -39,6 +39,8 @@ export type MediaPickerRequestConfig = {
 export type PickedMedia = {
   alreadyApplied?: boolean;
   assetVersionId?: string;
+  /** Set for uploaded video, which plays through its own player. */
+  hosted?: boolean;
   altText: string;
   caption: string;
   fit: ImageFit;

@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import type { LibraryAsset } from "@/features/media/domain/media-reference";
 import Image from "@/components/media/MediaImage";
+import { VideoThumbnail } from "@/components/media/VideoThumbnail";
 export function MediaLibrary({ mediaType, onPick, courseId }: { courseId?: string | null; mediaType: string; onPick: (asset: LibraryAsset) => void }) {
   const [thisCourse, setThisCourse] = useState(false);
   const [source, setSource] = useState("organization");
@@ -44,7 +45,7 @@ export function MediaLibrary({ mediaType, onPick, courseId }: { courseId?: strin
     {!loading && !error && assets.length === 0 && <p className="rounded-lg border border-dashed p-5">No matching media is available.</p>}
     <div className="grid grid-cols-2 gap-3">
       {assets.map((asset) => <button key={asset.id} type="button" className="overflow-hidden rounded-xl border text-left" onClick={() => onPick(asset)}>
-        <div className="relative h-24 bg-[var(--ui-surface-muted)]">{asset.asset_type === "image" ? <Image src={asset.url} alt={asset.alt_text} fill className="object-cover" /> : <span className="block p-4">{asset.asset_type === "audio" ? "Audio" : "Video"}</span>}</div>
+        <div className="relative h-24 bg-[var(--ui-surface-muted)]">{asset.asset_type === "image" ? <Image src={asset.url} alt={asset.alt_text} fill className="object-cover" /> : asset.hosted ? <VideoThumbnail versionId={asset.id} seconds={asset.seconds ?? 0} /> : <span className="block p-4">{asset.asset_type === "audio" ? "Audio" : "Video"}</span>}</div>
         <span className="block p-3 text-sm font-semibold">{asset.title}<span className="block text-xs font-normal">{asset.organization_id ? "Organisation media" : "Platform media"}</span></span>
       </button>)}
     </div>

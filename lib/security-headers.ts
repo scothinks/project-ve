@@ -7,6 +7,9 @@
 // scripts with nonces and check the console on the entry, lesson, media, admin and
 // notification screens. Rollout plan: docs/auth-security.md, "Security headers".
 
+// Playback, and direct uploads (which Mux also receives on Google storage).
+const VIDEO_HOSTS = ["https://*.mux.com"];
+
 export type SecurityHeader = { key: string; value: string };
 
 function originOf(url: string | undefined) {
@@ -27,12 +30,13 @@ export function buildContentSecurityPolicy(supabaseUrl?: string) {
     "script-src": ["'self'", "'unsafe-inline'", "https://challenges.cloudflare.com"],
     "style-src": ["'self'", "'unsafe-inline'"],
     "img-src": ["'self'", "data:", "blob:", "https://images.unsplash.com", ...(supabase ? [supabase] : [])],
-    // Private media is proxied through /api/media on this origin.
-    "media-src": ["'self'", "blob:"],
+    // Uploaded video streams from Mux with short-lived links; all other private
+    // media, captions and posters are served through /api/media on this origin.
+    "media-src": ["'self'", "blob:", ...VIDEO_HOSTS],
     "font-src": ["'self'", "data:"],
-    "connect-src": ["'self'", ...(supabase ? [supabase] : []), ...(supabaseRealtime ? [supabaseRealtime] : [])],
+    "connect-src": ["'self'", ...(supabase ? [supabase] : []), ...(supabaseRealtime ? [supabaseRealtime] : []), ...VIDEO_HOSTS, "https://storage.googleapis.com"],
     "frame-src": ["https://challenges.cloudflare.com"],
-    "worker-src": ["'self'"],
+    "worker-src": ["'self'", "blob:"],
     "manifest-src": ["'self'"],
     "form-action": ["'self'"],
     "base-uri": ["'self'"],

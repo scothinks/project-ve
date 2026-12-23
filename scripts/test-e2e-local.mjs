@@ -1,4 +1,5 @@
 import { spawnSync } from "node:child_process";
+import { generateKeyPairSync, randomBytes } from "node:crypto";
 
 function parseEnvOutput(output) {
   return Object.fromEntries(
@@ -43,10 +44,23 @@ if (!localPublishableKey || !localServiceRoleKey) {
   );
 }
 
+// Video tests run against a local stand-in for Mux, never the real service.
+// These credentials are made up for this run and mean nothing elsewhere.
+const videoKey = generateKeyPairSync("rsa", { modulusLength: 2048 }).privateKey.export({ type: "pkcs1", format: "pem" });
+const localVideoEnv = {
+  MUX_LOCAL_ORIGIN: "http://127.0.0.1:3199",
+  MUX_TOKEN_ID: "local-e2e",
+  MUX_TOKEN_SECRET: randomBytes(24).toString("hex"),
+  MUX_SIGNING_KEY: "local-e2e",
+  MUX_PRIVATE_KEY: Buffer.from(videoKey).toString("base64"),
+  MUX_WEBHOOK_SECRET: randomBytes(24).toString("hex"),
+};
+
 const result = spawnSync("npx", ["playwright", "test", ...process.argv.slice(2)], {
   cwd: process.cwd(),
   env: {
     ...process.env,
+    ...localVideoEnv,
     APP_MODE: "live",
     PROJECT_VE_LOCAL_E2E: "1",
     AI_AUTHORING_PAGE_PILOT_ENABLED: "true",

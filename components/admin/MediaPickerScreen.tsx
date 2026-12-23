@@ -1,6 +1,7 @@
 "use client";
 
 import { AiImageAuthoring } from "./ai/AiImageAuthoring";
+import { VideoUploadPanel } from "@/components/admin/video/VideoUploadPanel";
 import { MediaLibrary } from "@/components/admin/MediaLibrary";
 import { useState } from "react";
 import { mapMediaAssetToPickerValue } from "@/components/admin/media-picker-domain";
@@ -12,7 +13,6 @@ import { cn } from "@/lib/utils";
 const mediaKindAccept: Record<string, string> = {
   audio: "audio/mpeg,audio/mp4,audio/wav,audio/ogg",
   image: "image/png,image/jpeg,image/webp",
-  video: "video/mp4,video/webm,video/quicktime,video/ogg",
 };
 
 function tabClasses(active: boolean) {
@@ -130,11 +130,17 @@ export function MediaPickerScreen({
       </div>
 
       {activeTab === "library" ? <MediaLibrary courseId={uploadTarget.courseId} mediaType={mediaKind} onPick={(asset) => onPick({
-        assetVersionId: asset.id, altText: asset.alt_text, caption: "", fit, positionX, positionY, url: asset.url,
+        assetVersionId: asset.id, altText: asset.alt_text, caption: "", fit, positionX, positionY, url: asset.url, hosted: asset.hosted,
       })} /> : null}
 
       {activeTab === "upload" ? (
         <div className="flex max-w-[480px] flex-col gap-5">
+          {mediaKind === "video" ? (
+            <VideoUploadPanel
+              onStarted={(video) => onPick({ altText: "", caption, fit, positionX, positionY, ...video, hosted: true })}
+              target={uploadTarget}
+            />
+          ) : (<>
           <label className="flex gap-2 text-sm"><input type="checkbox" checked={rightsConfirmed} onChange={(event) => setRightsConfirmed(event.target.checked)} />I have permission for in-project reuse, cropping and derivation without mandatory attribution.</label>
           <label
             className={cn(
@@ -161,7 +167,7 @@ export function MediaPickerScreen({
 
           {!canUpload ? (
             <p className="text-xs font-semibold leading-5 text-[var(--ui-text-muted)]">
-              Direct upload currently supports images. Existing permitted audio and video can be selected from the library.
+              Direct upload currently supports images. Existing permitted audio can be selected from the library.
             </p>
           ) : null}
 
@@ -193,13 +199,17 @@ export function MediaPickerScreen({
             </div>
           ) : null}
 
+          </>)}
+
           <div className="flex items-center gap-3 text-[11px] font-extrabold uppercase tracking-[0.1em] text-[var(--ui-text-muted)]">
             <span className="h-px flex-1 bg-[var(--ui-border-subtle)]" />
             or paste an external link
             <span className="h-px flex-1 bg-[var(--ui-border-subtle)]" />
           </div>
 
-          <p className="text-xs">External links remain controlled by their host; organisation privacy applies to uploaded files.</p>
+          <p className="text-xs">{mediaKind === "video"
+            ? "A linked video depends on the other site. It has no private access, captions or watching rule."
+            : "External links remain controlled by their host; organisation privacy applies to uploaded files."}</p>
           <div className="flex gap-2.5">
             <input
               className="min-w-0 flex-1 rounded-[14px] border border-[var(--ui-control-border)] bg-[var(--ui-surface)] px-4 py-3 text-sm font-semibold text-[var(--ui-text)] outline-none focus:border-[var(--ui-focus)]"

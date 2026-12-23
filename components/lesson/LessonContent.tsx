@@ -1,4 +1,5 @@
 import { MediaAudio, MediaVideo } from "@/components/media/MediaPlayback";
+import { LessonVideo } from "@/components/lesson/LessonVideo";
 import Image from "@/components/media/MediaImage";
 import type { LessonContentBlock, LessonPageType } from "@/lib/lessons";
 import { getImageFitClass, getImagePresentationStyle } from "@/lib/image-presentation";
@@ -153,6 +154,8 @@ export function LessonContent({ blocks, variant = "concept", isPreview = false }
                     </p>
                   </div>
                 </div>
+              ) : block.hosted ? (
+                <LessonVideo block={block} />
               ) : (
                 <MediaVideo
                   className="w-full rounded-[18px]"
@@ -162,7 +165,7 @@ export function LessonContent({ blocks, variant = "concept", isPreview = false }
                   src={block.src}
                 />
               )}
-              {block.caption ? (
+              {block.caption && !block.hosted ? (
                 <figcaption className="mt-2 text-center text-[11px] font-semibold text-[var(--ui-text-muted)]">
                   {block.caption}
                 </figcaption>

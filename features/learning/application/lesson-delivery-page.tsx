@@ -2,13 +2,14 @@ import { notFound } from "next/navigation";
 import { DirectAdCard } from "@/components/ads/DirectAdCard";
 import { LessonMenu } from "@/components/lesson/LessonMenu";
 import { LessonPageCard } from "@/components/lesson/LessonPageLayout";
-import { LessonPageProgressMarker } from "@/components/lesson/LessonPageProgressMarker";
+import { LessonContinue, LessonContinueNote, LessonVideoProgress } from "@/components/lesson/LessonVideoProgress";
 import { AppHeader } from "@/components/navigation/AppHeader";
 import { LearnerTopChrome } from "@/components/navigation/LearnerTopChrome";
 import { ReferralCodeCapture } from "@/components/referrals/ReferralCodeCapture";
 import { Button } from "@/components/ui/Button";
 import { ChevronLeftIcon, ChevronRightIcon } from "@/components/ui/Icons";
 import { createLearningRepository } from "@/features/app/repositories/learning";
+import type { LessonPageVideo } from "@/features/media/domain/video";
 import { withLoggedFallback } from "@/lib/app-errors";
 import { getAdContentValueTags, getAdDecision, getLearnerAdSegments } from "@/lib/ads";
 import { createSupabaseServerClient, getCurrentUserProfile } from "@/lib/supabase-server";
@@ -63,6 +64,7 @@ export async function LessonDeliveryPage({
 
   const isFirstPage = currentPageNumber === 1;
   const isLastPage = currentPageNumber === lesson.pages.length;
+  const continueLabel = isLastPage ? "Take Quiz" : "Next";
   const resolvedCourseHref = courseHref ?? `/courses/${course.id}`;
   const makeLessonHref = lessonHref ?? ((pageNumber: number) => `/lessons/${lesson.id}?page=${pageNumber}`);
   const previousHref = makeLessonHref(currentPageNumber - 1);
@@ -70,7 +72,8 @@ export async function LessonDeliveryPage({
   const pageCover = page.coverImage ?? (isFirstPage ? lesson.coverImage : null);
   const rawDisplayName = profile?.display_name ?? "";
   const displayName = rawDisplayName && !rawDisplayName.includes("@") ? rawDisplayName : "Learner";
-  const [contentValueTags, segmentKeys] = await Promise.all([
+  const hasUploadedVideo = page.blocks.some((block) => block.type === "video" && block.hosted);
+  const [contentValueTags, segmentKeys, videos] = await Promise.all([
     withLoggedFallback({
       context: {
         operation: "lesson.ads.content_value_tags",
@@ -93,6 +96,15 @@ export async function LessonDeliveryPage({
       fallback: [],
       promise: getLearnerAdSegments(supabase, user?.id),
     }),
+    // One read for every video on the page; pages without video skip it.
+    hasUploadedVideo && supabase ? withLoggedFallback<LessonPageVideo[] | null>({
+      context: { operation: "lesson.videos", resourceId: lesson.id, userId: user?.id, metadata: { pageId: page.id } },
+      fallback: null,
+      promise: Promise.resolve(supabase.rpc("lesson_page_videos", { p_lesson_id: lesson.id, p_page_id: page.id })).then(({ data, error }) => {
+        if (error) throw error;
+        return data as LessonPageVideo[];
+      }),
+    }) : null,
   ]);
   const footerAd = await withLoggedFallback({
     context: {
@@ -122,12 +134,6 @@ export async function LessonDeliveryPage({
   return (
     <main className="mobile-shell min-h-screen bg-[var(--ui-surface)]">
       {refCode ? <ReferralCodeCapture code={refCode} /> : null}
-      <LessonPageProgressMarker
-        lessonId={lesson.id}
-        organizationId={organizationId}
-        pageId={page.id}
-        programmeId={programmeId}
-      />
       {!organizationId ? (
         <div className="hidden lg:block">
           <LearnerTopChrome
@@ -148,6 +154,14 @@ export async function LessonDeliveryPage({
         }
         title={lesson.title}
       />
+      <LessonVideoProgress
+        key={page.id}
+        lessonId={lesson.id}
+        organizationId={organizationId}
+        pageId={page.id}
+        programmeId={programmeId}
+        videos={videos}
+      >
       <section className="learner-page learner-page--spacious">
         <LessonPageCard
           blocks={page.blocks}
@@ -184,20 +198,24 @@ export async function LessonDeliveryPage({
             </Button>
           )}
 
-          {isLastPage ? (
-            <Button href={quizHref ?? `/quiz/${lesson.id}`}>Take Quiz</Button>
-          ) : (
-            <Button className="gap-1.5" href={nextHref}>
-              Next
-              <ChevronRightIcon className="size-4" />
-            </Button>
-          )}
+          <LessonContinue label={continueLabel}>
+            {isLastPage ? (
+              <Button href={quizHref ?? `/quiz/${lesson.id}`}>{continueLabel}</Button>
+            ) : (
+              <Button className="gap-1.5" href={nextHref}>
+                {continueLabel}
+                <ChevronRightIcon className="size-4" />
+              </Button>
+            )}
+          </LessonContinue>
         </div>
+        <LessonContinueNote label={continueLabel} />
 
         <div className="mx-auto mt-8 max-w-3xl">
           <DirectAdCard ad={footerAd} />
         </div>
       </section>
+      </LessonVideoProgress>
     </main>
   );
 }

@@ -3,6 +3,8 @@ import { useEffect, useState } from "react";
 import type { LibraryAsset } from "@/features/media/domain/media-reference";
 import { AdminConfirmDialog, AdminDrawer } from "@/components/admin/AdminDialog";
 import { useMediaPicker } from "@/components/admin/MediaPickerProvider";
+import { LibraryVideo } from "@/components/admin/video/LibraryVideo";
+import { VideoSettingsPanel } from "@/components/admin/video/VideoSettingsPanel";
 import Image from "@/components/media/MediaImage";
 const button = "rounded-lg border px-3 py-2 text-sm disabled:opacity-50";
 export function MediaManager() {
@@ -64,11 +66,13 @@ export function MediaManager() {
     finally { setBusy(false); }
   }
   return <div className="space-y-5">
-    <button className={button} type="button" onClick={async () => { await requestMedia({ title: "Add library media", placementLabel: "Library image", mediaKind: "image" }); setRevision(n => n + 1); }}>Add media</button>
+    <button className={button} type="button" onClick={async () => { await requestMedia({ title: "Add library media", placementLabel: "Library image", mediaKind: "image" }); setRevision(n => n + 1); }}>Add media</button>{" "}
+    <button className={button} type="button" onClick={async () => { await requestMedia({ title: "Add a video", placementLabel: "Library video", mediaKind: "video", initialTab: "upload" }); setRevision(n => n + 1); }}>Add video</button>
+    <VideoSettingsPanel />
     <div className="flex flex-wrap gap-2" aria-label="Media filter">{[["organization", "All workspace media"], ["generated", "Generated"], ["unused", "Unused"]].map(([value, label]) => <button key={value} className={`${button} aria-pressed:bg-[var(--ui-success-bg)]`} type="button" aria-pressed={source === value} onClick={() => { setSource(value); setOffset(0); }}>{label}</button>)}</div>
     {message && <p role="status" className="rounded border p-3">{message}</p>}
     {issues.length > 0 && <section aria-label="Media requiring replacement"><h2 className="font-bold">Requires review</h2>{issues.map((issue, n) => <p key={n}><a className="underline" href={issue.lessonId ? `/admin/courses/lessons/${issue.lessonId}` : `/admin/courses/${issue.courseId}`}>{issue.title}: replace unavailable media</a></p>)}</section>}
-    <div className="grid gap-4 sm:grid-cols-3 lg:grid-cols-4">{assets.slice(0, 30).map(a => <button className="overflow-hidden rounded-xl border text-left" key={a.id} type="button" onClick={() => { if (canManage) choose(a); }}><div className="relative h-32 bg-[var(--ui-surface-muted)]">{a.asset_type === "image" && !a.revoked_at ? <Image src={a.url} alt={a.alt_text} fill className="object-cover" /> : <span className="block p-4">{a.revoked_at ? "Media unavailable" : a.asset_type}</span>}</div><span className="block p-3">{a.title}<small className="block">{a.revoked_at ? "Revoked" : a.withdrawn ? "Withdrawn" : a.audience === "none" ? "Workspace only" : "Permitted platform media"} · {a.usage_count ?? 0} placements</small></span></button>)}</div>
+    <div className="grid gap-4 sm:grid-cols-3 lg:grid-cols-4">{assets.slice(0, 30).map(a => <button className="overflow-hidden rounded-xl border text-left" key={a.id} type="button" onClick={() => { if (canManage) choose(a); }}><div className="relative h-32 bg-[var(--ui-surface-muted)]">{a.asset_type === "image" && !a.revoked_at ? <Image src={a.url} alt={a.alt_text} fill className="object-cover" /> : a.hosted && !a.revoked_at ? <LibraryVideo asset={a} /> : <span className="block p-4">{a.revoked_at ? "Media unavailable" : a.asset_type}</span>}</div><span className="block p-3">{a.title}<small className="block">{a.revoked_at ? "Revoked" : a.withdrawn ? "Withdrawn" : a.audience === "none" ? "Workspace only" : "Permitted platform media"} · {a.usage_count ?? 0} placements</small></span></button>)}</div>
     <div className="flex gap-3"><button className={button} disabled={offset === 0} onClick={() => setOffset(Math.max(0, offset - 30))}>Previous</button><button className={button} disabled={assets.length <= 30} onClick={() => setOffset(offset + 30)}>Next</button></div>
     <AdminDrawer open={selected !== null} onOpenChange={open => { if (!open) setSelected(null); }} title="Manage media version">
       {selected && <div className="space-y-5">
@@ -82,11 +86,11 @@ export function MediaManager() {
           {selected.rights_profile !== "project_reuse" && <p>This imported version has unverified rights. Upload a reviewed version before sharing.</p>}
           <button className={button} disabled={busy || selected.rights_profile !== "project_reuse" || Boolean(selected.revoked_at)} onClick={() => void action("share")}>Save permission</button>
         </fieldset>}
-        <fieldset className="space-y-3 rounded border p-3"><legend>Create new image version</legend>
+        {!selected.hosted && <fieldset className="space-y-3 rounded border p-3"><legend>Create new image version</legend>
           <label className="flex gap-2"><input type="checkbox" checked={rights} onChange={e => setRights(e.target.checked)} />Rights permit in-project reuse, cropping and derivation without mandatory attribution.</label>
           <label className="block">Rights evidence<textarea className="w-full rounded border p-2" value={evidence} onChange={e => setEvidence(e.target.value)} /></label>
           <input aria-label="Upload replacement version" type="file" accept="image/png,image/jpeg,image/webp" disabled={busy || !rights || !evidence.trim()} onChange={e => { const f = e.target.files?.[0]; if (f) void replace(f); }} />
-        </fieldset>
+        </fieldset>}
         <button className={button} disabled={busy || selected.withdrawn} onClick={() => void action("withdraw")}>Withdraw from new use</button>
         <AdminConfirmDialog trigger={<button className={button} disabled={busy}>Revoke this version</button>} title="Revoke media delivery?" description={`This blocks media in ${selected.usage_count ?? 0} saved placements, flags affected content and notifies its managers. The rest of each lesson remains readable.`} confirmLabel="Revoke media" onConfirm={() => void action("revoke")} />
         <AdminConfirmDialog trigger={<button className={button} disabled={busy}>Revoke all existing versions</button>} title="Revoke every existing version?" description="This blocks delivery for every existing version of this asset, flags all affected content and notifies its managers. Other lesson content remains readable." confirmLabel="Revoke all versions" onConfirm={() => void action("revoke_asset")} />

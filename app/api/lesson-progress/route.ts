@@ -105,6 +105,10 @@ export async function POST(request: Request) {
       lessonCompleted: progress.isLessonComplete,
     });
   } catch (error) {
+    // A required video hasn't been watched yet: expected, not an outage.
+    if ((error as { details?: string } | null)?.details === "video_not_watched") {
+      return NextResponse.json({ error: "Watch the video to finish this page." }, { status: 409 });
+    }
     return NextResponse.json(
       {
         error:

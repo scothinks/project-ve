@@ -3,7 +3,7 @@
 import { mediaGenerationBrief, type MediaBriefContext } from "./media-generation-brief";
 import { isEmptyMediaPlaceholder, mediaIntent } from "@/lib/media-intent";
 
-import { MediaAudio, MediaVideo } from "@/components/media/MediaPlayback";
+import { MediaAudio } from "@/components/media/MediaPlayback";
 import {
   closestCenter,
   DndContext,
@@ -30,6 +30,7 @@ import { AdminDragHandle } from "@/components/admin/AdminDragHandle";
 import { AdminDesignIcon } from "@/components/admin/AdminIcons";
 import { AdminSelect } from "@/components/admin/AdminSelect";
 import { useMediaPicker } from "@/components/admin/MediaPickerProvider";
+import { VideoBlockEditor } from "@/components/admin/video/VideoBlockEditor";
 import type { RichTextBlockEditorProps } from "@/components/admin/RichTextBlockEditor";
 import { RichTextEditorLoading } from "@/components/admin/RichTextEditorLoading";
 import { getImageFitClass, getImagePresentationStyle } from "@/lib/image-presentation";
@@ -429,13 +430,12 @@ function BlockCardShell({
   );
 }
 
-type MediaChooserKind = "image" | "gif" | "video" | "audio";
+type MediaChooserKind = "image" | "gif" | "audio";
 
 const mediaChooserLabel: Record<MediaChooserKind, string> = {
   audio: "Audio",
   gif: "GIF",
   image: "Image",
-  video: "Video",
 };
 
 function MediaBlockChooser({
@@ -452,17 +452,6 @@ function MediaBlockChooser({
   const hasMedia = src.trim().length > 0;
   const label = mediaChooserLabel[kind];
 
-  if (hasMedia && kind === "video") {
-    return (
-      <div className="space-y-2">
-        <MediaVideo className="w-full rounded-[14px] border border-[var(--ui-border-subtle)] bg-black" controls src={src} />
-        <button disabled={!interactive} className="text-xs font-extrabold text-[var(--ui-action)]" onClick={onOpen} type="button">
-          Change video
-        </button>
-      </div>
-    );
-  }
-
   if (hasMedia && kind === "audio") {
     return (
       <div className="flex items-center gap-3 rounded-[14px] border border-[var(--ui-border-subtle)] bg-[var(--ui-surface-soft)] p-3.5">
@@ -477,7 +466,7 @@ function MediaBlockChooser({
   return (
     <button
       disabled={!interactive}
-      className={`relative flex ${kind === "video" ? "aspect-video" : "min-h-[140px]"} w-full flex-col items-center justify-center gap-2 overflow-hidden rounded-[14px] border border-dashed border-[var(--ui-border-subtle)] bg-[var(--ui-surface-soft)] text-[var(--ui-border)] transition hover:border-[var(--ui-action)] hover:text-[var(--ui-action)]`}
+      className={`relative flex min-h-[140px] w-full flex-col items-center justify-center gap-2 overflow-hidden rounded-[14px] border border-dashed border-[var(--ui-border-subtle)] bg-[var(--ui-surface-soft)] text-[var(--ui-border)] transition hover:border-[var(--ui-action)] hover:text-[var(--ui-action)]`}
       onClick={onOpen}
       type="button"
     >
@@ -726,29 +715,32 @@ function BlockEditor({
     );
   }
 
-  if (block.block_type === "video" || block.block_type === "audio") {
-    const mediaLabel = block.block_type === "video" ? "Video" : "Audio";
+  if (block.block_type === "video") {
+    return (
+      <BlockCardShell {...shellProps}>
+        <VideoBlockEditor
+          fieldClassName={underlineFieldClasses()}
+          lessonId={lessonId}
+          onPayloadChange={onPayloadChange}
+          payload={payload}
+          placeholderDetails={placeholderDetails}
+        />
+      </BlockCardShell>
+    );
+  }
+
+  if (block.block_type === "audio") {
     const src = String(payload.src ?? "");
-    const blockKind = block.block_type;
 
     async function pickMedia() {
       const picked = await requestMedia({
-        aiGenerationAvailable,
-        imageTarget: block.block_type === "image" ? { target: "block", targetId: block.id } : undefined,
-        onGenerationStyleChange: (style) => onPayloadChange("mediaStyle", style),
-        initialGenerationBrief: mediaGenerationBrief(payload, mediaBriefContext),
-        onGenerationBriefChange: (brief) => onPayloadChange("mediaBrief", brief),
-        assetTypeFilter: [blockKind],
+        assetTypeFilter: ["audio"],
         initialUrl: src,
         libraryAssets: mediaLibraryAssets,
-        mediaKind: blockKind,
-        placementLabel: `${mediaLabel} block`,
-        title: blockKind === "video" ? "Choose a video" : "Choose an audio clip",
-        uploadContext: {
-          assetType: blockKind,
-          lessonId,
-          placement: "page_block",
-        },
+        mediaKind: "audio",
+        placementLabel: "Audio block",
+        title: "Choose an audio clip",
+        uploadContext: { assetType: "audio", lessonId, placement: "page_block" },
       });
 
       if (!picked || picked.alreadyApplied) return;
@@ -761,15 +753,15 @@ function BlockEditor({
         <input
           className={underlineFieldClasses()}
           onChange={(event) => onPayloadChange("title", event.target.value)}
-          placeholder={`${mediaLabel} title (optional)`}
+          placeholder="Audio title (optional)"
           value={title}
         />
         {placeholderDetails}
-        <MediaBlockChooser kind={blockKind} onOpen={() => void pickMedia()} src={src} />
+        <MediaBlockChooser kind="audio" onOpen={() => void pickMedia()} src={src} />
         <textarea
           className="min-h-16 w-full resize-none rounded-[12px] border border-[var(--ui-control-border)] bg-[var(--ui-surface-soft)] px-3 py-2 text-sm font-semibold text-[var(--ui-text)] outline-none focus:border-[var(--ui-focus)]"
           onChange={(event) => onPayloadChange("body", event.target.value)}
-          placeholder={block.block_type === "video" ? "Caption (optional)" : "Transcript (optional)"}
+          placeholder="Transcript (optional)"
           value={body}
         />
       </BlockCardShell>

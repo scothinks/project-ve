@@ -1,4 +1,6 @@
 import { imageStyleDraft } from "@/features/ai-generation/authoring/image-style";
+import { videoCaption } from "@/features/learning/admin/lesson-page-builder-domain";
+import { mediaVersionId } from "@/features/media/domain/media-reference";
 import { mediaIntent } from "@/lib/media-intent";
 import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/admin";
@@ -116,7 +118,23 @@ function sanitizeBlockPayload(blockType: string, input: unknown) {
     return next;
   }
 
-  if (blockType === "video" || blockType === "audio") {
+  if (blockType === "video") {
+    const src = sanitizeUrlInput(String(payload.src ?? ""), 1000);
+    const poster = sanitizeUrlInput(String(payload.poster ?? ""), 1000);
+    return {
+      ...intentFields,
+      ...briefFields,
+      src,
+      ...(payload.hosted === true && mediaVersionId(src) ? { hosted: true } : {}),
+      ...(poster ? { poster } : {}),
+      ...(payload.watching === "required" || payload.watching === "optional" ? { watching: payload.watching } : {}),
+      ...(payload.transcriptCounts === false ? { transcriptCounts: false } : {}),
+      title: sanitizePlainTextInput(String(payload.title ?? payload.heading ?? ""), 180),
+      caption: sanitizePlainTextInput(videoCaption(payload), 2000),
+    };
+  }
+
+  if (blockType === "audio") {
     return {
       ...intentFields,
       ...briefFields,

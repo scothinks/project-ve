@@ -10,7 +10,8 @@ const state = {};
 globalThis.__mediaRouteTest = state;
 const hooks = registerHooks({ resolve(specifier, context, nextResolve) {
   if (specifier === 'server-only') return { shortCircuit:true, url:'data:text/javascript,export {}' };
-  if (specifier === '@/features/media/server/context' || (specifier === './context' && context.parentURL.includes('/features/media/server/upload.ts'))) return {shortCircuit:true,url:'data:text/javascript,export const requireMediaEditor=async()=>globalThis.__mediaRouteTest.editor;export const mediaRequestContext=requireMediaEditor;'};
+  if (specifier === '@/features/media/server/context' || (specifier === './context' && context.parentURL.includes('/features/media/server/upload.ts'))) return {shortCircuit:true,url:'data:text/javascript,export const requireMediaEditor=async()=>globalThis.__mediaRouteTest.editor;export const mediaRequestContext=requireMediaEditor;export const requireMediaTarget=async()=>{};'};
+  if (specifier.startsWith('./') && context.parentURL?.includes('/features/media/server/')) return nextResolve(specifier+'.ts',context);
   if (specifier === '@/lib/supabase-admin') return {shortCircuit:true,url:'data:text/javascript,export const createSupabaseAdminClient=()=>globalThis.__mediaRouteTest.admin;'};
   if (specifier.startsWith('@/')) {
     const base=path.resolve(specifier.slice(2));const file=['','.ts','.tsx','.mjs'].map(e=>base+e).find(existsSync);

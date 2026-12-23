@@ -4,7 +4,7 @@ import { validateImageUpload } from "@/lib/admin-media-upload";
 import { normalizeImageFit, normalizeImagePosition } from "@/lib/image-presentation";
 import { sanitizePlainTextInput } from "@/lib/input-safety";
 import { createSupabaseAdminClient } from "@/lib/supabase-admin";
-import { requireMediaEditor } from "./context";
+import { requireMediaEditor, requireMediaTarget } from "./context";
 export async function uploadMedia(request: Request) {
   const { supabase, organizationId, canManage } = await requireMediaEditor();
   const form = await request.formData();
@@ -17,19 +17,7 @@ export async function uploadMedia(request: Request) {
   if (form.get("rightsConfirmed") !== "true") throw new Error("Confirm you have permission for in-project reuse, cropping and derivation without mandatory attribution.");
   const assetId = text("assetId", 36);
   if (assetId && !canManage) throw new Error("Only media managers can create a replacement version.");
-  // A saved target must belong to the selected workspace. New-course uploads
-  // need no target: the registered file belongs directly to this workspace.
-  let courseId = text("courseId", 120);
-  const lessonId = text("lessonId", 120);
-  if (lessonId) {
-    const { data, error } = await supabase.from("lessons").select("course_id").eq("id", lessonId).single();
-    if (error || !data || (courseId && courseId !== data.course_id)) throw new Error("Invalid lesson media context.");
-    courseId = data.course_id;
-  }
-  if (courseId) {
-    const { data, error } = await supabase.from("courses").select("organization_id").eq("id", courseId).single();
-    if (error || !data || data.organization_id !== organizationId) throw new Error("Select the course's workspace before uploading media.");
-  }
+  await requireMediaTarget({ supabase, organizationId }, { courseId: text("courseId", 120), lessonId: text("lessonId", 120) });
   const bytes = new Uint8Array(await file.arrayBuffer());
   const validation = validateImageUpload({ bytes, fileName: file.name, mimeType: file.type });
   if (!validation.ok) throw new Error(validation.error);

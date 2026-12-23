@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { mediaVersionId } from "@/features/media/domain/media-reference";
+import { HOSTED_VIDEO_BUCKET, mediaVersionId } from "@/features/media/domain/media-reference";
 import { mediaRequestContext } from "@/features/media/server/context";
 import { createSupabaseAdminClient } from "@/lib/supabase-admin";
 import { isUnsatisfiableByteRange } from "@/features/media/domain/byte-range";
@@ -15,6 +15,8 @@ export async function GET(request: Request, context: { params: Promise<{ version
     const { data, error } = await supabase.rpc("media_delivery", { p_version_id: versionId, p_organization_id: organizationId ?? undefined });
     const delivery = data as { bucket?: string; storagePath?: string; mimeType?: string } | null;
     if (error || !delivery?.bucket || !delivery.storagePath) return new NextResponse(null, { status: 404, headers });
+    // Hosted video has no file here; its player asks the playback route instead.
+    if (delivery.bucket === HOSTED_VIDEO_BUCKET) return new NextResponse(null, { status: 404, headers });
     const { data: signed, error: signingError } = await createSupabaseAdminClient().storage.from(delivery.bucket).createSignedUrl(delivery.storagePath, 60);
     if (signingError || !signed?.signedUrl) return new NextResponse(null, { status: 503, headers });
     // Proxy the response rather than exposing a reusable capability to the browser.
