@@ -20,7 +20,7 @@ export async function POST(request: Request) {
     result = await supabase.rpc("finish_video_without_watching", { ...target, p_method: method });
   } else {
     const from = getNumberField(body.data, "from", issues, { integer: true, min: 0 });
-    const to = getNumberField(body.data, "to", issues, { integer: true, min: 1 });
+    const to = getNumberField(body.data, "to", issues, { integer: true, min: 0 });
     if (issues.length || from === null || to === null) return validationErrorResponse(issues);
     result = await supabase.rpc("record_video_watching", { ...target, p_from: from, p_to: to });
   }

@@ -90,12 +90,19 @@ test('an editor fills an AI video spot, and a learner watches it to continue', a
     await outsider.close();
 
     viewer = await learner(f, browser, baseURL!);
-    const lesson = await viewer.context.newPage(); await lesson.goto(`${baseURL}/lessons/${target.lesson}`);
-    await expect(lesson.getByRole('button', { name: 'Take Quiz' })).toBeDisabled();
+    const lesson = await viewer.context.newPage(); await lesson.goto(`${baseURL}/o/media-${f.organizationId}/learn/${target.course}/lessons/${target.lesson}`);
+    await expect(lesson.getByRole('button', { name: 'Finish lesson' })).toBeDisabled();
     await expect(lesson.getByText('unlocks when you’ve watched the video or read the transcript.')).toBeVisible();
     expect(provider.streamed).toEqual([]);
     const early = await viewer.context.request.post(`${baseURL}/api/lesson-progress`, { data: { lessonId: target.lesson, pageId: saved.pages[0].id } });
     expect(early.status()).toBe(409);
+    // Pressing play then jumping to the end earns only the end.
+    await playTo(lesson, 1);
+    await lesson.locator('video').evaluate(v => { (v as HTMLVideoElement).currentTime = 11; });
+    await expect.poll(() => lesson.locator('video').evaluate(v => (v as HTMLVideoElement).ended), { timeout: 15000 }).toBe(true);
+    await expect(lesson.getByText(/of 0:12 watched/)).toBeVisible();
+    await expect(lesson.getByRole('button', { name: 'Finish lesson' })).toBeDisabled();
+    await lesson.reload();
     provider.failNextStream(); // An expired link is replaced without the learner noticing.
     await playTo(lesson, 4);
     await expect(lesson.locator('track')).toHaveAttribute('src', `${block.src}/captions`);
@@ -103,10 +110,21 @@ test('an editor fills an AI video spot, and a learner watches it to continue', a
     await expect(lesson.getByText(/of 0:12 watched. We’ll remember where you got to./)).toBeVisible();
     await lesson.reload();
     await expect(lesson.getByText(/of 0:12 watched. We’ll remember where you got to./)).toBeVisible();
+    // The server drops out for the rest of the video; what they watched still counts.
+    let refused = 0;
+    await lesson.route('**/api/lesson-progress/video', async route => {
+      if (route.request().postDataJSON().from !== route.request().postDataJSON().to && refused < 3) { refused += 1; await route.fulfill({ status: 503, json: { error: 'Unavailable.' } }); }
+      else await route.continue();
+    });
     await playTo(lesson, 11);
-    await expect(lesson.getByText('You’ve finished this video.')).toBeVisible({ timeout: 15000 });
-    await expect(lesson.getByRole('link', { name: 'Take Quiz' })).toBeVisible();
+    await expect(lesson.getByText('You’ve finished this video.')).toBeVisible({ timeout: 25000 });
+    expect(refused).toBe(3);
+    await expect(lesson.getByRole('link', { name: 'Finish lesson' })).toBeVisible();
     await expect.poll(async () => (await viewer!.session.from('lesson_page_completions').select('page_id').eq('lesson_id', target.lesson)).data?.length).toBe(1);
+    // This lesson has no quiz, so the way out is the course, not a missing page.
+    await lesson.getByRole('link', { name: 'Finish lesson' }).click();
+    await expect(lesson).toHaveURL(new RegExp(`/learn/${target.course}(\\?|$)`));
+    await expect(lesson.getByRole('heading', { name: 'Media release course' }).first()).toBeVisible();
   } finally {
     await viewer?.remove();
     // Deleting the lesson then the video also removes the file at the provider.
@@ -151,12 +169,12 @@ test('reading the transcript counts, failures say what to do, and lost events re
     await lesson.getByText('Prefer to read? Open the transcript').click();
     await expect(lesson.getByText('Sit in a sircle. One person speaks at a time.')).toBeVisible();
     await lesson.getByRole('button', { name: 'I’ve read the transcript' }).click();
-    await expect(lesson.getByRole('link', { name: 'Take Quiz' })).toBeVisible();
+    await expect(lesson.getByRole('link', { name: 'Finish lesson' })).toBeVisible();
     // Revoked later: the lesson stays readable and holds nobody up.
     expect((await f.manage(good.versionId, 'revoke')).ok()).toBeTruthy();
     await lesson.reload();
     await expect(lesson.getByText('Video unavailable.')).toBeVisible();
-    await expect(lesson.getByRole('link', { name: 'Take Quiz' })).toBeVisible();
+    await expect(lesson.getByRole('link', { name: 'Finish lesson' })).toBeVisible();
   } finally {
     await viewer?.remove(); await f.service.from('courses').delete().eq('organization_id', f.organizationId!);
     for (const id of versions) { const removed = await f.manage(id, 'delete'); expect(removed.ok(), await removed.text()).toBeTruthy(); }

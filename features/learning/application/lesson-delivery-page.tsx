@@ -64,7 +64,8 @@ export async function LessonDeliveryPage({
 
   const isFirstPage = currentPageNumber === 1;
   const isLastPage = currentPageNumber === lesson.pages.length;
-  const continueLabel = isLastPage ? "Take Quiz" : "Next";
+  const hasQuiz = lesson.quiz.questions.length > 0;
+  const continueLabel = !isLastPage ? "Next" : hasQuiz ? "Take Quiz" : "Finish lesson";
   const resolvedCourseHref = courseHref ?? `/courses/${course.id}`;
   const makeLessonHref = lessonHref ?? ((pageNumber: number) => `/lessons/${lesson.id}?page=${pageNumber}`);
   const previousHref = makeLessonHref(currentPageNumber - 1);
@@ -200,7 +201,7 @@ export async function LessonDeliveryPage({
 
           <LessonContinue label={continueLabel}>
             {isLastPage ? (
-              <Button href={quizHref ?? `/quiz/${lesson.id}`}>{continueLabel}</Button>
+              <Button href={hasQuiz ? quizHref ?? `/quiz/${lesson.id}` : resolvedCourseHref}>{continueLabel}</Button>
             ) : (
               <Button className="gap-1.5" href={nextHref}>
                 {continueLabel}

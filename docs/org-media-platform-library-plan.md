@@ -466,7 +466,9 @@ Step 2 of [#77](https://github.com/scothinks/project-ve/issues/77), migration
 
 Steps 3 to 5 of [#77](https://github.com/scothinks/project-ve/issues/77), migration
 `20261223200000_hosted_video_lessons.sql`. Tested locally against a stand-in for
-Mux; no hosted environment or real Mux account has been used yet.
+Mux. On 2026-12-30 a local walkthrough with the real Mux test environment also
+passed: upload, automatic captions, reuse, and required watching in Chrome and
+Safari. Webhooks and hosted environments have not been tried yet.
 
 **Where things live.** `features/media/server/video-provider.ts` is the only module
 that talks to Mux. `video-lifecycle.ts` moves a video from uploaded to ready,
@@ -499,17 +501,20 @@ keeps its brief.
 
 **Required watching.** The organisation sets a default and whether authors may
 change it (Media library, Video). `complete_lesson_page` refuses a page with an
-unwatched required video. Watching is added up in the database, limited by elapsed
-time, and 90% finishes it. Reading the transcript counts unless the author turns
+unwatched required video. Watching is added up in the database, limited by the
+time since the learner pressed play, and 90% finishes it. Reports that fail are kept
+and retried, so a slow or dropped connection doesn't lose watching; skipping ahead
+earns nothing (`20261230120000_video_watching_late_reports.sql`). Reading the transcript counts unless the author turns
 that off. A revoked or unready video is never required, and a learner whose player
 fails can carry on; that is recorded as `problem`. Finished pages stay finished.
 
 **Fixed on the way.** The video block saved its caption as a transcript, which
 learners never saw. It is now read as the caption and saved correctly at the next
-save. Cover pictures for videos are no longer dropped.
+save. Cover pictures for videos are no longer dropped. A lesson without a quiz now
+ends with "Finish lesson" and returns to the course, instead of a missing quiz page.
 
 **Release steps:**
-1. Apply both video migrations before deploying the app.
+1. Apply all three video migrations before deploying the app.
 2. Set the five `MUX_*` values in `.env.example` for each environment. Without them
    uploads and playback stay off and the rest of the app works.
 3. Create the Mux webhook for `/api/webhooks/mux`. Preview deployments sit behind

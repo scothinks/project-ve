@@ -5,6 +5,7 @@ import test from "node:test";
 import Mux from "@mux/mux-node";
 import { captionsTranscript, formatCaptions, normalizeCaptions, parseCaptions } from "../../features/media/domain/captions.ts";
 import { videoClock, videoFileProblem, videoLength } from "../../features/media/domain/video.ts";
+import { createWatchReports } from "../../components/media/watch-reports.ts";
 import { createWatchTracker } from "../../components/media/watch-tracker.ts";
 import { mapPreviewBlock, videoCaption } from "../../features/learning/admin/lesson-page-builder-domain.ts";
 const read = path => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
@@ -36,6 +37,29 @@ test("only time that really played is reported; skipping is not watching", () =>
   tracker.tick(60); tracker.tick(61.5); tracker.stop();
   tracker.tick(5); tracker.tick(6.4); tracker.end(6.9);
   assert.deepEqual(sent, [[0, 10], [10, 12], [60, 61], [5, 7]]);
+});
+test("a watching report that fails is kept and tried again, even the last one", async () => {
+  const settle = () => new Promise((resolve) => setImmediate(resolve));
+  const sent = []; const waits = []; const unsaved = []; let down = false;
+  const reports = createWatchReports({
+    onUnsaved: (value) => unsaved.push(value),
+    send: async ({ from, to }) => { if (down) throw new Error("down"); sent.push([from, to]); },
+    wait: (run, ms) => waits.push({ run, ms }),
+  });
+  reports.add({ versionId: "a", from: 0, to: 0 }); await settle();
+  down = true;
+  reports.add({ versionId: "a", from: 0, to: 10 }); await settle();
+  assert.equal(unsaved.includes(true), false, "one missed try stays quiet");
+  reports.add({ versionId: "a", from: 10, to: 14 }); await settle();
+  assert.equal(unsaved.at(-1), true);
+  waits[0].run(); await settle();
+  assert.equal(waits.length, 2, "an older timer does not add another try");
+  down = false; waits[1].run(); await settle();
+  assert.deepEqual(sent, [[0, 0], [0, 14]]); assert.equal(unsaved.at(-1), false);
+  down = true; reports.add({ versionId: "a", from: 20, to: 21 });
+  for (let i = 2; i < 7; i += 1) { await settle(); waits[i]?.run(); }
+  await settle(); assert.equal(waits.length, 7, "tries stop rather than run forever");
+  down = false; reports.retry(); await settle(); assert.deepEqual(sent.at(-1), [20, 21]);
 });
 test("a video caption saved under the wrong name is recovered, not lost", () => {
   assert.equal(videoCaption({ transcript: "Typed as a caption" }), "Typed as a caption");

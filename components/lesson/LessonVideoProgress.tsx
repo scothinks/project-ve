@@ -1,7 +1,8 @@
 "use client";
 
-import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { LessonPageProgressMarker } from "@/components/lesson/LessonPageProgressMarker";
+import { createWatchReports, type WatchReport } from "@/components/media/watch-reports";
 import { Button } from "@/components/ui/Button";
 import type { LessonPageVideo } from "@/features/media/domain/video";
 
@@ -9,7 +10,10 @@ type LessonVideoProgressValue = {
   video: (versionId: string) => LessonPageVideo | null;
   known: boolean;
   waiting: LessonPageVideo[];
-  watched: (versionId: string, from: number, to: number) => void;
+  watched: (report: WatchReport) => void;
+  /** Watching that hasn't reached the server after more than one try. */
+  unsaved: boolean;
+  retry: () => void;
   finishWithout: (versionId: string, method: "transcript" | "problem") => Promise<void>;
 };
 
@@ -36,8 +40,6 @@ type Props = {
  */
 export function LessonVideoProgress({ children, lessonId, organizationId, pageId, programmeId, videos: initial }: Props) {
   const [videos, setVideos] = useState(initial ?? []);
-  const unsent = useRef<{ versionId: string; from: number; to: number }[]>([]);
-  const sending = useRef(false);
 
   const post = useCallback(async (body: Record<string, unknown>) => {
     const response = await fetch("/api/lesson-progress/video", {
@@ -54,20 +56,15 @@ export function LessonVideoProgress({ children, lessonId, organizationId, pageId
       ? { ...video, watchedSeconds: result.watchedSeconds ?? video.watchedSeconds, finished: video.finished || result.finished === true } : video));
   }, []);
 
-  const watched = useCallback((versionId: string, from: number, to: number) => {
-    const queue = unsent.current;
-    const previous = queue.at(-1);
-    if (previous && previous.versionId === versionId && previous.to === from && !(sending.current && queue.length === 1)) previous.to = to;
-    else queue.push({ versionId, from, to });
-    if (sending.current) return;
-    sending.current = true;
-    void (async () => {
-      try {
-        while (queue.length) { const next = { ...queue[0] }; const result = await post(next); queue.shift(); apply(next.versionId, result); }
-      } catch { /* Kept, and sent with the next stretch. */ }
-      finally { sending.current = false; }
-    })();
-  }, [apply, post]);
+  const [unsaved, setUnsaved] = useState(false);
+  const [reports] = useState(() => createWatchReports({
+    onUnsaved: setUnsaved,
+    send: async (report) => apply(report.versionId, await post(report)),
+  }));
+  useEffect(() => {
+    window.addEventListener("online", reports.retry);
+    return () => window.removeEventListener("online", reports.retry);
+  }, [reports]);
 
   const finishWithout = useCallback(async (versionId: string, method: "transcript" | "problem") => {
     const result = await post({ versionId, method });
@@ -79,8 +76,8 @@ export function LessonVideoProgress({ children, lessonId, organizationId, pageId
     video: (versionId) => videos.find((video) => video.versionId === versionId) ?? null,
     known: initial !== null,
     waiting: videos.filter((video) => video.required && !video.finished),
-    watched, finishWithout,
-  }), [finishWithout, initial, videos, watched]);
+    watched: reports.add, unsaved, retry: reports.retry, finishWithout,
+  }), [finishWithout, initial, reports, unsaved, videos]);
 
   return (
     <LessonVideoProgressContext.Provider value={value}>

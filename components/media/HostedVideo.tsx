@@ -17,6 +17,8 @@ export type HostedVideoProps = {
   /** One continuous stretch that was really played, in whole seconds. */
   onWatched?: (from: number, to: number) => void;
   onProblem?: () => void;
+  /** Play was pressed and the video is allowed; called once. */
+  onStarted?: (at: number) => void;
 };
 
 async function requestLink(versionId: string) {
@@ -28,14 +30,15 @@ async function requestLink(versionId: string) {
 }
 
 /** The one player for uploaded video. Nothing is streamed until someone presses play. */
-export function HostedVideo({ versionId, title, poster, seconds, resumeAt = 0, onWatched, onProblem }: HostedVideoProps) {
+export function HostedVideo({ versionId, title, poster, seconds, resumeAt = 0, onWatched, onProblem, onStarted }: HostedVideoProps) {
   const [phase, setPhase] = useState<Phase>("idle");
   const [hasCaptions, setHasCaptions] = useState(false);
   const element = useRef<HTMLVideoElement>(null);
   const stream = useRef<Hls | null>(null);
   const renewed = useRef(false);
-  const callbacks = useRef({ onWatched, onProblem });
-  useEffect(() => { callbacks.current = { onWatched, onProblem }; });
+  const started = useRef(false);
+  const callbacks = useRef({ onWatched, onProblem, onStarted });
+  useEffect(() => { callbacks.current = { onWatched, onProblem, onStarted }; });
   const [tracker] = useState(() => createWatchTracker((from, to) => callbacks.current.onWatched?.(from, to)));
 
   const fail = useCallback(() => {
@@ -53,6 +56,7 @@ export function HostedVideo({ versionId, title, poster, seconds, resumeAt = 0, o
     try {
       const link = await requestLink(versionId);
       if (link === "preparing") { setPhase("preparing"); return; }
+      if (!started.current) { started.current = true; callbacks.current.onStarted?.(Math.floor(from)); }
       setHasCaptions(link.hasCaptions);
       stream.current?.destroy();
       stream.current = null;

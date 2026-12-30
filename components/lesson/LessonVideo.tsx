@@ -32,7 +32,8 @@ export function LessonVideo({ block }: { block: VideoBlock }) {
     <>
       <HostedVideo
         onProblem={() => setProblem(true)}
-        onWatched={(from, to) => { setProblem(false); progress?.watched(versionId, from, to); }}
+        onWatched={(from, to) => { setProblem(false); progress?.watched({ versionId, from, to }); }}
+        onStarted={(at) => progress?.watched({ versionId, from: at, to: at })}
         poster={block.poster}
         resumeAt={arrival?.resumeAt}
         seconds={video?.seconds}
@@ -45,6 +46,12 @@ export function LessonVideo({ block }: { block: VideoBlock }) {
           {video.finished ? "You’ve finished this video." : video.watchedSeconds > 0
             ? `${videoClock(video.watchedSeconds)} of ${videoClock(video.seconds)} watched. We’ll remember where you got to.`
             : "Watch this video to finish the page."}
+        </p>
+      ) : null}
+      {unfinished && progress?.unsaved ? (
+        <p className="mt-2 text-sm" role="status">
+          What you’ve watched hasn’t saved yet.{" "}
+          <button className="font-bold text-[var(--ui-action)] underline" onClick={progress.retry} type="button">Try again</button>
         </p>
       ) : null}
       {unfinished && problem ? (

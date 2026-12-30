@@ -116,7 +116,17 @@ select cmp_ok((public.lesson_page_videos('vl','vl-1')->0->>'watchedSeconds')::in
 select is((public.record_video_watching('vl','vl-1',(select "versionId" from v),0,8)->>'watchedSeconds')::int,(public.lesson_page_videos('vl','vl-1')->0->>'watchedSeconds')::int,'watching a part again adds nothing');
 select throws_ok($$select public.record_video_watching('vl','vl-2',(select "versionId" from v),0,10)$$,'P0002',null,'reports must match the page');
 reset role;
-update private.video_watching set last_report_at=now()-interval '2 minutes';
+update private.video_watching set watched='{}',started_at=now()-interval '1 minute',last_report_at=now();
+select pg_temp.actor(3); set local role authenticated;
+select is((public.record_video_watching('vl','vl-1',(select "versionId" from v),0,40)->>'watchedSeconds')::int,40,'watching held up by a slow connection counts in full');
+select is((public.record_video_watching('vl','vl-1',(select "versionId" from v),40,60)->>'watchedSeconds')::int,60,'and so does the next report, sent straight after');
+select is((public.record_video_watching('vl','vl-1',(select "versionId" from v),95,100)->>'finished')::boolean,false,'skipping to the end does not finish the video');
+select is((public.record_video_watching('vl','vl-1',(select "versionId" from v),60,60)->>'watchedSeconds')::int,65,'pressing play adds nothing by itself');
+select is((public.record_video_watching('vl','vl-1',(select "versionId" from v),60,84)->>'finished')::boolean,false,'89 percent is not enough');
+select is((public.record_video_watching('vl','vl-1',(select "versionId" from v),84,85)->>'finished')::boolean,true,'90 percent is');
+reset role;
+update private.video_watching set watched='{[0,9)}',finished_at=null,finished_by=null;
+update private.video_watching set started_at=now()-interval '2 minutes';
 select pg_temp.actor(3); set local role authenticated;
 select is((public.record_video_watching('vl','vl-1',(select "versionId" from v),9,95)->>'finished')::boolean,true,'watching 90 percent finishes the video');
 select is(public.complete_lesson_page('vl','vl-1')->>'lessonCompleted','true','the page and lesson then finish');
