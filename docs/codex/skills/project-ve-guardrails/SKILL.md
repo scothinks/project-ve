@@ -16,6 +16,24 @@ Use this skill before beginning any Project VE task. Keep it active while planni
 5. Identify whether the task touches architecture, server-rendered read paths, repositories, caching, DB/RLS/RPCs, auth, notifications, XP, AI generation, CMS workflows, tests, CI, or remediation docs.
 6. Pick the narrowest implementation that matches existing repo patterns.
 
+## Cloud Builds and Isolated Preview
+
+- Use the approved cloud build workflow when build validation is in scope.
+  Identify the exact revision or checksummed source and use a separate approved
+  checkout or copy for candidate changes. Preserve original review artifacts.
+- Before any authorised hosted build or Preview validation, verify the repository,
+  candidate, deployment target and backing services. Use a protected Preview
+  with isolated non-production data and integrations. Confirm who owns the
+  target and any in-flight operations. Pause if the target, isolation, ownership
+  or approval is unclear.
+- Record the source identity, build or deployment identifier, verified target,
+  checks run and gaps. Keep local, cloud build, hosted Preview and release
+  evidence distinct, and keep credentials and access links out of reports.
+- Follow the existing release path and its required security, CI and release
+  gates. Provisioning, deployments, migrations, resets and changes to shared
+  resources require task authorisation. Production access and release require
+  explicit approval.
+
 ## Architecture
 
 - Do not create or grow god modules. Keep pages, routes, and server actions thin.
@@ -92,8 +110,9 @@ repository, data loader, RPC, list/card surface, dashboard, or cache:
 
 ## CMS Product Work
 
-- P0, P1 and P1.5A-P1.5F architecture is closed. Preserve it unless the user
-  explicitly authorises a narrow extension; do not infer P2 authorisation.
+- Preserve the architecture and boundaries accepted in P0, P1 and P1.5A–P1.5F
+  unless the user explicitly authorises a narrow extension. Use the separate
+  P2 gate below.
 - Treat the CMS component foundation as mandatory: `shadcn/ui` with Radix primitives, `dnd-kit`, Tiptap, and TanStack Table.
 - Install, configure, and use the mandatory libraries when missing and relevant to the CMS workflow being remediated.
 - Do not introduce competing component, rich-text, drag-and-drop, or data-grid libraries without explicit approval.
@@ -105,8 +124,10 @@ repository, data loader, RPC, list/card surface, dashboard, or cache:
 ## P1.5 Product Work
 
 - Treat `docs/project-ve-cms-lms-phase-1-5-org-mode-institutional-pilot-readiness.md` as authoritative for Org Mode and institutional pilot readiness.
-- P1.5A through P1.5F are implemented and locally closed. Treat their accepted
-  models and boundaries as the baseline, not as pending implementation tickets.
+- Treat the recorded local completion of P1.5A through P1.5F as historical
+  evidence. Use their accepted models and boundaries as the baseline. Evaluate
+  current candidate and hosted readiness using evidence for that exact source
+  and environment.
 - Do not begin P2 until hosted query evidence has been captured and reviewed and
   the user explicitly authorises P2.
 - Generalise existing missions, XP, learner, organisation, assessment and reward systems; do not create parallel systems for capabilities Project Ve already has.
@@ -122,9 +143,10 @@ repository, data loader, RPC, list/card surface, dashboard, or cache:
 ## Before Closing
 
 Follow the testing cadence above and confirm that the integrated change has
-passed its applicable completion checks. Reuse still-valid results; rerun checks
-when subsequent changes, failures or unresolved risks affect them. For
-remediation-affecting work, prefer:
+passed its applicable completion checks. Reuse results only where they still
+apply to the exact candidate, environment and gate. Record earlier milestone
+results as history. Rerun affected checks after changes, failures or unresolved
+risks. For remediation-affecting work, prefer:
 
 ```bash
 npm run typecheck
