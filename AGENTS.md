@@ -22,20 +22,28 @@ At minimum, every task should respect:
 - update tests, CI, and remediation docs when behavior or gates change;
 - validate with the smallest sufficient command set and report gaps.
 
-P0, P1 and P1.5A-P1.5F architecture is closed. Do not begin P2 until hosted
-query evidence has been reviewed and the user explicitly authorises it.
+P0, P1 and P1.5A–P1.5F are historical milestones. Preserve their accepted
+architecture and boundaries unless the user explicitly authorises a narrow
+extension. Use evidence for the exact candidate and target environment to assess
+current readiness. Do not begin P2 until hosted query evidence has been captured
+and reviewed and the user explicitly authorises it.
 
-## Trusted local staging workflow
+## Cloud builds and isolated Preview
 
-The user chose one shared local staging branch on 12 September 2026.
-Use `codex/staging` in `/Users/scoteritemu/Nu-Project-VE` for subsequent work.
-Do not create a new branch or worktree for a task unless the user explicitly asks.
-Inspect and preserve existing changes, commit coherent completed work, and keep
-unrelated historical worktrees as references rather than alternate working copies.
-Do not switch to or update another branch, push, deploy, or delete old branches as
-an automatic consequence of finishing a task. Local staging and production release
-are separate. The consolidation evidence is in
-`docs/evidence/local-staging/consolidation-2026-09-12.md`.
+Use an approved cloud build and isolated Preview workflow when build or hosted
+validation is in scope. Follow the
+[guardrails skill](docs/codex/skills/project-ve-guardrails/SKILL.md#cloud-builds-and-isolated-preview)
+to identify the candidate, verify the target and record evidence. Preserve
+existing changes and keep historical worktrees and checksummed candidates intact.
+
+This guidance grants no permission to change environments, provision resources,
+or access credentials. Create branches or worktrees, switch checkouts, commit,
+push, deploy, migrate or reset databases, or change shared resources only within
+the task's authorised scope. Production access, changes and release require
+explicit approval and the applicable release gates.
+
+The September 2026 shared local staging workflow is recorded in the
+[consolidation evidence](docs/evidence/local-staging/consolidation-2026-09-12.md).
 
 ## Approval and work tracking
 
